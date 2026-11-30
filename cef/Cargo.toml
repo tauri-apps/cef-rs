@@ -17,6 +17,8 @@ name = "bundle-cef-app"
 default = ["sandbox", "build-util", "resources"]
 dox = ["cef-dll-sys/dox"]
 sandbox = ["cef-dll-sys/sandbox"]
+# Load libcef at run time on Linux and Windows, with `library_loader::LibraryLoader`.
+load-library = ["cef-dll-sys/load-library"]
 resources = []
 
 # Unified texture import system for CEF hardware acceleration
@@ -48,7 +50,7 @@ build-util = [
 linux-x11 = []
 
 [package.metadata.docs.rs]
-features = ["dox"]
+features = ["dox", "load-library"]
 
 [dependencies]
 cef-dll-sys.workspace = true

@@ -22,6 +22,9 @@ sandbox = [
 linux-x11 = [
     "x11-dl",
 ]
+load-library = [
+    "cef/load-library",
+]
 
 [package.metadata.cef.bundle]
 helper_name = "cefsimple_helper"
