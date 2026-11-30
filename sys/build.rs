@@ -127,6 +127,9 @@ fn main() -> anyhow::Result<()> {
     println!("cargo::metadata=CEF_DIR={cef_dir_str}");
     println!("cargo::rustc-link-search=native={cef_dir_str}");
 
+    // With `load-library` the app loads libcef itself, so the linker must not ask for it.
+    let link_libcef = !cfg!(feature = "load-library");
+
     // Compile the wrapper against an explicit API version instead of the
     // experimental (unversioned) API that CEF selects by default, which its
     // own headers call "not back/forward compatible with different CEF
@@ -168,7 +171,9 @@ fn main() -> anyhow::Result<()> {
             // On macOS it's more complicated so we'll leave it to tools like tauri-cli for now.
             copy_cef_runtime_files(&cef_dir, target_dir)?;
 
-            println!("cargo::rustc-link-lib=dylib=cef");
+            if link_libcef {
+                println!("cargo::rustc-link-lib=dylib=cef");
+            }
         }
         "windows" => {
             // On Windows and Linux the cef files usually have to be next to the main binary.
@@ -211,7 +216,9 @@ fn main() -> anyhow::Result<()> {
             println!("cargo::rustc-link-search=native={build_dir}/build/libcef_dll_wrapper");
             println!("cargo::rustc-link-lib=static=libcef_dll_wrapper");
 
-            println!("cargo::rustc-link-lib=dylib=libcef");
+            if link_libcef {
+                println!("cargo::rustc-link-lib=dylib=libcef");
+            }
         }
         "macos" => {
             println!("cargo::rustc-link-lib=framework=AppKit");

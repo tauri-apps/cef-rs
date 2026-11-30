@@ -1351,9 +1351,16 @@ mod test {
         })
     }
 
+    #[cfg(all(feature = "load-library", not(target_os = "macos")))]
+    fn ensure_dll_loaded() {
+        let cef_dir = sys::get_cef_dir().expect("CEF not found");
+        let library = cef_dir.join(sys::LIBRARY_NAME);
+        unsafe { sys::load_library(&library) }.expect("failed to load libcef");
+    }
+
     #[test]
     fn test_string_list() {
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", feature = "load-library"))]
         ensure_dll_loaded();
 
         let mut list = CefStringList::new();
@@ -1367,7 +1374,7 @@ mod test {
 
     #[test]
     fn test_string_map() {
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", feature = "load-library"))]
         ensure_dll_loaded();
 
         let mut map = CefStringMap::new();
@@ -1388,7 +1395,7 @@ mod test {
 
     #[test]
     fn test_string_multimap() {
-        #[cfg(target_os = "macos")]
+        #[cfg(any(target_os = "macos", feature = "load-library"))]
         ensure_dll_loaded();
 
         let mut map = CefStringMultimap::new();
