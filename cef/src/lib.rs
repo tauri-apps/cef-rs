@@ -9,7 +9,7 @@ pub mod wrapper;
 #[cfg(target_os = "macos")]
 pub mod application_mac;
 
-#[cfg(target_os = "macos")]
+#[cfg(any(target_os = "macos", feature = "load-library"))]
 pub mod library_loader;
 
 #[cfg(target_os = "macos")]
@@ -61,6 +61,13 @@ fn test_init_cef() {
                 CString::new(framework_dir.as_os_str().as_bytes()).expect("invalid path");
 
             assert_eq!(sys::cef_load_library(framework_dir.as_ptr().cast()), 1);
+        }
+
+        #[cfg(all(feature = "load-library", not(target_os = "macos")))]
+        {
+            let cef_dir = sys::get_cef_dir().expect("CEF not found");
+            let library = cef_dir.join(sys::LIBRARY_NAME);
+            assert!(library_loader::LibraryLoader::from_library_path(library).load());
         }
 
         assert_eq!(initialize(None, None, None, ptr::null_mut()), 0);

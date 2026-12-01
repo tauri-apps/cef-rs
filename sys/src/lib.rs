@@ -8,7 +8,13 @@
     clippy::all
 )]
 mod bindings;
+#[cfg(not(all(feature = "load-library", not(target_os = "macos"))))]
 pub use bindings::*;
+
+#[cfg(all(feature = "load-library", not(target_os = "macos")))]
+mod loader;
+#[cfg(all(feature = "load-library", not(target_os = "macos")))]
+pub use loader::*;
 
 #[cfg(target_os = "windows")]
 impl Default for HWND {
@@ -97,6 +103,12 @@ mod test {
                     .expect("invalid path");
 
                 assert_eq!(cef_load_library(framework_dir.as_ptr().cast()), 1);
+            }
+
+            #[cfg(all(feature = "load-library", not(target_os = "macos")))]
+            {
+                let cef_dir = get_cef_dir().expect("CEF not found");
+                load_library(&cef_dir.join(LIBRARY_NAME)).expect("failed to load libcef");
             }
 
             assert_eq!(cef_initialize(null(), null(), null_mut(), null_mut()), 0);
