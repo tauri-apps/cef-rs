@@ -15,8 +15,8 @@ doctest = false
 [features]
 dox = []
 sandbox = []
-# Link to libcef at run time on Linux and Windows (with `dlopen` or `LoadLibrary`), instead of
-# at build time.
+# On Linux and Windows, load libcef at run time (with `dlopen` or `LoadLibrary`), instead of
+# linking to it dynamically at build time.
 # The executable can then start without libcef, and the app decides where to load it from.
 #
 # WARNING: this feature is not additive. If any crate in the build turns it on, then every

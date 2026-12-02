@@ -118,9 +118,11 @@ cargo run --bin bundle-cef-app -- cefsimple -o ./target/bundle
 
 ### Load CEF at Run Time
 
-On Linux and Windows, an executable normally links to the CEF library at build time, so it can't
-start without it. With the `runtime-linking` feature of the `cef` crate, it links to the library at
-run time instead, the same way as on macOS:
+On Linux and Windows, an executable normally links dynamically to the CEF library: the linker
+records the dependency at build time, and the system loads the library when the executable starts.
+The executable then can't start without it. With the `runtime-linking` feature of the `cef` crate,
+the app loads the library itself at run time instead (with `dlopen` or `LoadLibrary`), the same way
+as on macOS. A missing library is then an `Err`:
 
 ```rust
 let loader = cef::library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), false);
