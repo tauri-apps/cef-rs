@@ -25,6 +25,13 @@ pub const LIBRARY_PATH: &str = "libcef.dll";
 #[cfg(target_os = "linux")]
 pub const LIBRARY_PATH: &str = "libcef.so";
 
+/// The type of `cef_version_info`. The bindings don't have it, because `wrapper.h` doesn't
+/// include its header.
+type VersionInfoFn = unsafe extern "C" fn(entry: c_int) -> c_int;
+
+/// Two threads must not load or unload at the same time.
+static LOADING: Mutex<()> = Mutex::new(());
+
 #[cfg(all(runtime_rust_loader, target_os = "linux", target_arch = "x86_64"))]
 mod x86_64_unknown_linux_gnu;
 #[cfg(all(runtime_rust_loader, target_os = "linux", target_arch = "x86_64"))]
@@ -148,10 +155,6 @@ impl fmt::Display for CefVersion {
     }
 }
 
-/// The type of `cef_version_info`. The bindings don't have it, because `wrapper.h` doesn't
-/// include its header.
-type VersionInfoFn = unsafe extern "C" fn(entry: c_int) -> c_int;
-
 /// Fails if `found` is not the version that this crate was built for.
 fn check_version(path: &Path, found: CefVersion) -> Result<(), LoadError> {
     if found == CefVersion::EXPECTED {
@@ -174,9 +177,6 @@ fn with_reason(err: &dyn Error) -> String {
         None => err.to_string(),
     }
 }
-
-/// Two threads must not load or unload at the same time.
-static LOADING: Mutex<()> = Mutex::new(());
 
 /// Loads libcef from `path`, for example `<cef dir>/`[`LIBRARY_PATH`].
 ///
