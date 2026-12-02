@@ -24,14 +24,16 @@ sandbox = []
 # A CEF function that is called before that aborts the process.
 #
 # macOS always loads libcef at run time, so the feature changes nothing there.
-runtime-linking = ["dep:libloading", "dep:thiserror"]
+runtime-linking = ["dep:libloading"]
 
 [package.metadata.docs.rs]
 features = ["dox", "runtime-linking"]
 
+[dependencies]
+thiserror.workspace = true
+
 [target.'cfg(not(target_os = "macos"))'.dependencies]
 libloading = { workspace = true, optional = true }
-thiserror = { workspace = true, optional = true }
 
 [build-dependencies]
 anyhow.workspace = true

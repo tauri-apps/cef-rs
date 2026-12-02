@@ -1,32 +1,6 @@
 use std::path::{Path, PathBuf};
 
-#[cfg(target_os = "macos")]
-use crate::{load_library, unload_library};
-
-#[cfg(not(target_os = "macos"))]
 pub use crate::sys::LoadError;
-
-/// Why [`LibraryLoader::load`] failed.
-#[cfg(target_os = "macos")]
-#[derive(Debug, thiserror::Error)]
-pub enum LoadError {
-    /// There is no usable framework binary at `path`.
-    #[error("cannot find framework {}: {source}", path.display())]
-    NotFound {
-        /// Where the framework binary was expected.
-        path: PathBuf,
-
-        /// The reason the system gave.
-        source: std::io::Error,
-    },
-
-    /// `cef_load_library` could not load the framework binary at `path`.
-    #[error("cannot load framework {}", path.display())]
-    Framework {
-        /// The framework binary.
-        path: PathBuf,
-    },
-}
 
 /// Loads the CEF library at run time.
 pub struct LibraryLoader {
@@ -34,10 +8,6 @@ pub struct LibraryLoader {
 }
 
 impl LibraryLoader {
-    #[cfg(target_os = "macos")]
-    const FRAMEWORK_PATH: &str =
-        "Chromium Embedded Framework.framework/Chromium Embedded Framework";
-
     /// Use the framework of the app bundle that the executable at `path` is in.
     ///
     /// `path` is the path of the current executable. `helper` says if it is a helper app,
@@ -48,7 +18,7 @@ impl LibraryLoader {
         let path = path
             // Replaces the name of the executable, so `resolver` starts in its folder.
             .with_file_name(resolver)
-            .join(Self::FRAMEWORK_PATH);
+            .join(crate::sys::LIBRARY_PATH);
 
         Self { path }
     }
@@ -59,7 +29,7 @@ impl LibraryLoader {
     #[cfg(not(target_os = "macos"))]
     pub fn new(path: &Path, _helper: bool) -> Self {
         Self {
-            path: path.with_file_name(crate::sys::LIBRARY_NAME),
+            path: path.with_file_name(crate::sys::LIBRARY_PATH),
         }
     }
 
@@ -72,32 +42,7 @@ impl LibraryLoader {
     /// Loads the library.
     ///
     /// Call this in every process, before any other function of CEF.
-    /// On Linux and Windows it does nothing if the library is already loaded.
-    #[cfg(target_os = "macos")]
-    pub fn load(&self) -> Result<(), LoadError> {
-        use std::os::unix::ffi::OsStrExt as _;
-
-        let not_found = |source| LoadError::NotFound {
-            path: self.path.clone(),
-            source,
-        };
-        // Also resolves symlinks.
-        let path = self.path.canonicalize().map_err(not_found)?;
-        let name = std::ffi::CString::new(path.as_os_str().as_bytes())
-            .map_err(|err| not_found(err.into()))?;
-
-        if unsafe { load_library(Some(&*name.as_ptr().cast())) } == 1 {
-            Ok(())
-        } else {
-            Err(LoadError::Framework { path })
-        }
-    }
-
-    /// Loads the library.
-    ///
-    /// Call this in every process, before any other function of CEF.
-    /// On Linux and Windows it does nothing if the library is already loaded.
-    #[cfg(not(target_os = "macos"))]
+    /// It does nothing if the library is already loaded.
     pub fn load(&self) -> Result<(), LoadError> {
         unsafe { crate::sys::load_library(&self.path) }
     }
@@ -107,7 +52,7 @@ impl Drop for LibraryLoader {
     fn drop(&mut self) {
         // The library stays loaded on Linux and Windows.
         #[cfg(target_os = "macos")]
-        if unload_library() != 1 {
+        if !unsafe { crate::sys::unload_library() } {
             eprintln!("cannot unload framework {}", self.path.display());
         }
     }

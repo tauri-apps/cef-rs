@@ -51,11 +51,8 @@ fn test_load_cef() {
             std::sync::OnceLock::new();
         LOADER.get_or_init(|| {
             let cef_dir = sys::get_cef_dir().expect("CEF not found");
-            #[cfg(target_os = "macos")]
-            let library = cef_dir.join(sys::FRAMEWORK_PATH);
-            #[cfg(not(target_os = "macos"))]
-            let library = cef_dir.join(sys::LIBRARY_NAME);
-            let loader = library_loader::LibraryLoader::from_library_path(library);
+            let loader =
+                library_loader::LibraryLoader::from_library_path(cef_dir.join(sys::LIBRARY_PATH));
             loader.load().expect("failed to load libcef");
             loader
         });
