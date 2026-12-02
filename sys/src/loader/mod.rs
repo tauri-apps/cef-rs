@@ -117,8 +117,11 @@ pub fn is_library_loaded() -> bool {
     platform::is_loaded()
 }
 
-/// Unloads libcef. Only macOS can do this. On Linux and Windows, libcef stays loaded until the
-/// process ends.
+/// Unloads libcef. Only macOS can do this.
+///
+/// On macOS, CEF's own loader loads libcef, and it can also unload it. On Linux and Windows, our
+/// loader keeps the function addresses in a `OnceLock`, which every CEF call reads without a
+/// lock. It can't be cleared, so libcef stays loaded until the process ends.
 ///
 /// Returns `false` if CEF could not unload it.
 ///

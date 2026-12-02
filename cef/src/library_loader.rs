@@ -50,7 +50,10 @@ impl LibraryLoader {
 
 impl Drop for LibraryLoader {
     fn drop(&mut self) {
-        // The library stays loaded on Linux and Windows.
+        // Only macOS can unload libcef: there CEF's own loader does the loading, and it can
+        // also unload. On Linux and Windows, our loader keeps the function addresses in a
+        // `OnceLock`, which every CEF call reads without a lock. It can't be cleared, so libcef
+        // stays loaded until the process ends.
         #[cfg(target_os = "macos")]
         if !unsafe { crate::sys::unload_library() } {
             eprintln!("cannot unload framework {}", self.path.display());
