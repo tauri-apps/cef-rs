@@ -413,12 +413,11 @@ mod tests {
     #[test]
     fn test_missing_library() {
         let path = Path::new("no-such-folder").join(LIBRARY_PATH);
-        let error =
-            unsafe { platform::load(&path) }.expect_err("loaded a library that isn't there");
-        let LoadError::Library { source, .. } = &error else {
-            panic!("expected `LoadError::Library`, got {error:?}");
+        let err = unsafe { platform::load(&path) }.expect_err("loaded a library that isn't there");
+        let LoadError::Library { source, .. } = &err else {
+            panic!("expected `LoadError::Library`, got {err:?}");
         };
-        let message = error.to_string();
+        let message = err.to_string();
         assert!(message.ends_with(&format!("{path:?}")), "{message}");
         assert!(message.contains(&source.to_string()), "{message}");
         if let Some(reason) = source.source() {
@@ -436,9 +435,9 @@ mod tests {
             cef: [major, minor, patch + 1],
             ..CefVersion::EXPECTED
         };
-        let error = check_version(path, found).expect_err("accepted another patch version");
-        assert!(matches!(error, LoadError::Version { .. }));
-        let message = error.to_string();
+        let err = check_version(path, found).expect_err("accepted another patch version");
+        assert!(matches!(err, LoadError::Version { .. }));
+        let message = err.to_string();
         assert!(message.contains(&found.to_string()), "{message}");
         assert!(
             message.contains(&CefVersion::EXPECTED.to_string()),
