@@ -32,6 +32,7 @@ ash = "0.38"
 bindgen = "0.73"
 cargo_metadata = "0.23.1"
 cc = "1.2.8"
+cfg_aliases = "0.2"
 clap = { version = "4", features = ["derive"] }
 cmake = "0.1.52"
 convert_case = "0.12"

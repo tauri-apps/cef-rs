@@ -35,6 +35,7 @@ thiserror = { workspace = true, optional = true }
 [build-dependencies]
 anyhow.workspace = true
 cc.workspace = true
+cfg_aliases.workspace = true
 cmake.workspace = true
 download-cef.workspace = true
 serde_json.workspace = true

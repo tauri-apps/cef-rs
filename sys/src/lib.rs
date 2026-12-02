@@ -8,12 +8,12 @@
     clippy::all
 )]
 mod bindings;
-#[cfg(not(all(feature = "load-library", not(target_os = "macos"))))]
+#[cfg(not(rust_loader))]
 pub use bindings::*;
 
-#[cfg(all(feature = "load-library", not(target_os = "macos")))]
+#[cfg(rust_loader)]
 mod loader;
-#[cfg(all(feature = "load-library", not(target_os = "macos")))]
+#[cfg(rust_loader)]
 pub use loader::*;
 
 #[cfg(target_os = "windows")]
@@ -105,7 +105,7 @@ mod test {
                 assert_eq!(cef_load_library(framework_dir.as_ptr().cast()), 1);
             }
 
-            #[cfg(all(feature = "load-library", not(target_os = "macos")))]
+            #[cfg(rust_loader)]
             {
                 let cef_dir = get_cef_dir().expect("CEF not found");
                 load_library(&cef_dir.join(LIBRARY_NAME)).expect("failed to load libcef");

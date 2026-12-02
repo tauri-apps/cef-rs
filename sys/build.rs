@@ -1,5 +1,17 @@
-#[cfg(not(feature = "dox"))]
 fn main() -> anyhow::Result<()> {
+    cfg_aliases::cfg_aliases! {
+        // libcef is loaded at run time by our own loader, instead of being linked.
+        rust_loader: { all(feature = "load-library", not(target_os = "macos")) },
+    }
+
+    #[cfg(not(feature = "dox"))]
+    build_cef()?;
+
+    Ok(())
+}
+
+#[cfg(not(feature = "dox"))]
+fn build_cef() -> anyhow::Result<()> {
     use download_cef::OsAndArch;
     use std::{
         env, fs,
@@ -435,6 +447,3 @@ fn copy_cef_runtime_files(
 
     Ok(())
 }
-
-#[cfg(feature = "dox")]
-fn main() {}

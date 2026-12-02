@@ -9,7 +9,7 @@ pub mod wrapper;
 #[cfg(target_os = "macos")]
 pub mod application_mac;
 
-#[cfg(any(target_os = "macos", feature = "load-library"))]
+#[cfg(runtime_loaded)]
 pub mod library_loader;
 
 #[cfg(target_os = "macos")]
@@ -63,7 +63,7 @@ fn test_init_cef() {
             assert_eq!(sys::cef_load_library(framework_dir.as_ptr().cast()), 1);
         }
 
-        #[cfg(all(feature = "load-library", not(target_os = "macos")))]
+        #[cfg(rust_loader)]
         {
             let cef_dir = sys::get_cef_dir().expect("CEF not found");
             let library = cef_dir.join(sys::LIBRARY_NAME);

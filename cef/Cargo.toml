@@ -73,6 +73,9 @@ cargo_metadata = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
 
+[build-dependencies]
+cfg_aliases.workspace = true
+
 [target.'cfg(target_os = "windows")'.dependencies]
 windows-sys.workspace = true
 windows = { workspace = true, optional = true }
