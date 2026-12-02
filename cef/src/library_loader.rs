@@ -54,8 +54,15 @@ impl LibraryLoader {
 
     /// Unloads the library, on the platforms that can do that.
     ///
-    /// Only macOS can unload libcef, see `cef_dll_sys::unload_library`. On Linux and Windows
-    /// this does nothing, and the library stays loaded until the process ends.
+    /// You rarely need this. Call it if the process continues for a long time after
+    /// [`crate::shutdown`], and you want the system to release libcef before the process ends.
+    ///
+    /// If you never call it, libcef stays loaded until the process ends, and the system
+    /// releases it then. That is not an error, also not on macOS.
+    ///
+    /// Only macOS can unload libcef (with `dlclose`), see `cef_dll_sys::unload_library`. On
+    /// Linux and Windows this does nothing, and the library stays loaded until the process
+    /// ends.
     ///
     /// Returns `false` if CEF could not unload the library.
     ///
