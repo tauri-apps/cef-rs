@@ -1,7 +1,7 @@
 fn main() -> anyhow::Result<()> {
     cfg_aliases::cfg_aliases! {
         // libcef is loaded at run time by our own loader, instead of being linked.
-        rust_loader: { all(feature = "load-library", not(target_os = "macos")) },
+        rust_loader: { all(feature = "runtime-linking", not(target_os = "macos")) },
     }
 
     #[cfg(not(feature = "dox"))]
@@ -139,8 +139,8 @@ fn build_cef() -> anyhow::Result<()> {
     println!("cargo::metadata=CEF_DIR={cef_dir_str}");
     println!("cargo::rustc-link-search=native={cef_dir_str}");
 
-    // With `load-library` the app loads libcef itself, so the linker must not ask for it.
-    let link_libcef = !cfg!(feature = "load-library");
+    // With `runtime-linking` the app loads libcef itself, so the linker must not ask for it.
+    let link_libcef = !cfg!(feature = "runtime-linking");
 
     // Compile the wrapper against an explicit API version instead of the
     // experimental (unversioned) API that CEF selects by default, which its

@@ -118,9 +118,9 @@ cargo run --bin bundle-cef-app -- cefsimple -o ./target/bundle
 
 ### Load CEF at Run Time
 
-On Linux and Windows, an executable normally links to the CEF library, so it can't start without
-it. With the `load-library` feature of the `cef` crate, it loads the library at run time, the same
-way as on macOS:
+On Linux and Windows, an executable normally links to the CEF library at build time, so it can't
+start without it. With the `runtime-linking` feature of the `cef` crate, it links to the library at
+run time instead, the same way as on macOS:
 
 ```rust
 let loader = cef::library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), false);
@@ -129,10 +129,10 @@ loader.load().expect("cannot load CEF");
 
 Do this in every process, before any other call into CEF. `LibraryLoader::from_library_path` can
 be used if the library isn't located next to the executable. The `cefsimple` example has a
-`load-library` feature to try this:
+`runtime-linking` feature to try this:
 
 ```sh
-cargo run --bin cefsimple --features load-library
+cargo run --bin cefsimple --features runtime-linking
 ```
 
 ### Cross-compiling to Windows

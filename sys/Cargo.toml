@@ -15,7 +15,8 @@ doctest = false
 [features]
 dox = []
 sandbox = []
-# Load libcef at run time on Linux and Windows, instead of linking to it.
+# Link to libcef at run time on Linux and Windows (with `dlopen` or `LoadLibrary`), instead of
+# at build time.
 # The executable can then start without libcef, and the app decides where to load it from.
 #
 # WARNING: this feature is not additive. If any crate in the build turns it on, then every
@@ -23,10 +24,10 @@ sandbox = []
 # A CEF function that is called before that aborts the process.
 #
 # macOS always loads libcef at run time, so the feature changes nothing there.
-load-library = ["dep:libloading", "dep:thiserror"]
+runtime-linking = ["dep:libloading", "dep:thiserror"]
 
 [package.metadata.docs.rs]
-features = ["dox", "load-library"]
+features = ["dox", "runtime-linking"]
 
 [target.'cfg(not(target_os = "macos"))'.dependencies]
 libloading = { workspace = true, optional = true }

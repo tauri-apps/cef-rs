@@ -69,8 +69,8 @@ jobs:
       - name: Run tests
         run: cargo test --verbose
 
-      - name: Run tests with load-library
-        run: cargo test --verbose -p cef-dll-sys -p cef --features cef/load-library
+      - name: Run tests with runtime-linking
+        run: cargo test --verbose -p cef-dll-sys -p cef --features cef/runtime-linking
 
   cross-compile-windows:
     runs-on: ubuntu-latest

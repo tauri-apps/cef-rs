@@ -1,6 +1,6 @@
 //! Loads libcef at run time on Linux and Windows. macOS has `cef_load_library` for this.
 //!
-//! With the `load-library` feature, the executable doesn't link to libcef. Every `cef_*`
+//! With the `runtime-linking` feature, the executable doesn't link to libcef. Every `cef_*`
 //! function of this crate is then a small generated Rust function. It calls the real function
 //! through a table of addresses, and [`load_library`] fills that table.
 
@@ -181,7 +181,7 @@ fn functions() -> &'static Functions {
 #[inline(never)]
 fn not_loaded() -> ! {
     panic!(
-        "A CEF function was called before libcef was loaded. The `load-library` feature is on, \
+        "A CEF function was called before libcef was loaded. The `runtime-linking` feature is on, \
         so every process must first call `cef::library_loader::LibraryLoader::load` \
         (or `cef_dll_sys::load_library`)."
     )

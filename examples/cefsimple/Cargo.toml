@@ -22,8 +22,8 @@ sandbox = [
 linux-x11 = [
     "x11-dl",
 ]
-load-library = [
-    "cef/load-library",
+runtime-linking = [
+    "cef/runtime-linking",
 ]
 
 [package.metadata.cef.bundle]
