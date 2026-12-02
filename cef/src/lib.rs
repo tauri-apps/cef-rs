@@ -42,35 +42,33 @@ pub const SEEK_SET: i32 = 0;
 pub const SEEK_CUR: i32 = 1;
 pub const SEEK_END: i32 = 2;
 
+/// Loads libcef once for the tests, if it is loaded at run time.
+#[cfg(test)]
+fn test_load_cef() {
+    #[cfg(runtime_loaded)]
+    {
+        static LOADER: std::sync::OnceLock<library_loader::LibraryLoader> =
+            std::sync::OnceLock::new();
+        LOADER.get_or_init(|| {
+            let cef_dir = sys::get_cef_dir().expect("CEF not found");
+            #[cfg(target_os = "macos")]
+            let library = cef_dir.join(sys::FRAMEWORK_PATH);
+            #[cfg(not(target_os = "macos"))]
+            let library = cef_dir.join(sys::LIBRARY_NAME);
+            let loader = library_loader::LibraryLoader::from_library_path(library);
+            loader.load().expect("failed to load libcef");
+            loader
+        });
+    }
+}
+
 #[cfg(test)]
 fn test_init_cef() {
     use std::{ptr, sync::Once};
 
     static INIT: Once = Once::new();
     INIT.call_once(|| {
-        #[cfg(target_os = "macos")]
-        unsafe {
-            use std::{ffi::CString, os::unix::ffi::OsStrExt};
-
-            let cef_dir = sys::get_cef_dir().expect("CEF not found");
-            let framework_dir = cef_dir
-                .join(sys::FRAMEWORK_PATH)
-                .canonicalize()
-                .expect("failed to get framework path");
-            let framework_dir =
-                CString::new(framework_dir.as_os_str().as_bytes()).expect("invalid path");
-
-            assert_eq!(sys::cef_load_library(framework_dir.as_ptr().cast()), 1);
-        }
-
-        #[cfg(rust_loader)]
-        {
-            let cef_dir = sys::get_cef_dir().expect("CEF not found");
-            let library = cef_dir.join(sys::LIBRARY_NAME);
-            library_loader::LibraryLoader::from_library_path(library)
-                .load()
-                .expect("failed to load libcef");
-        }
+        test_load_cef();
 
         assert_eq!(initialize(None, None, None, ptr::null_mut()), 0);
 
