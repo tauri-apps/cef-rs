@@ -10,7 +10,7 @@ fn main() {
         sandbox
     };
 
-    #[cfg(target_os = "macos")]
+    #[cfg(runtime_loaded)]
     let _loader = {
         let loader = library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), true);
         loader.load().expect("cannot load CEF");
