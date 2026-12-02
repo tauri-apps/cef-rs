@@ -41,6 +41,7 @@ pub const CEF_VERSION: &[u8; 40] = b"158.0.6+g23f1736+chromium-158.0.8127.89\0";
 pub const CEF_VERSION_MAJOR: i32 = 158;
 pub const CEF_VERSION_MINOR: i32 = 0;
 pub const CEF_VERSION_PATCH: i32 = 6;
+pub const CEF_COMMIT_NUMBER: i32 = 3748;
 pub const CHROME_VERSION_MAJOR: i32 = 158;
 pub const CHROME_VERSION_MINOR: i32 = 0;
 pub const CHROME_VERSION_BUILD: i32 = 8127;
