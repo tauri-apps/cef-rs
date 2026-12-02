@@ -21,9 +21,10 @@ sandbox = ["cef-dll-sys/sandbox"]
 # linking to it dynamically at build time.
 # The executable can then start without libcef, and the app decides where to load it from.
 #
-# WARNING: this feature is not additive. If any crate in the build turns it on, then every
-# process (also the helper processes) must call `library_loader::LibraryLoader::load` before
-# any other CEF function. A CEF function that is called before that aborts the process.
+# If any crate in the build turns this on, then every process (also the helper processes) must
+# call `library_loader::LibraryLoader::load` before any other CEF function. A CEF function that
+# is called before that aborts the process. `load` does nothing if libcef is linked at build
+# time, so always call it, and your code works with and without the feature.
 #
 # macOS always loads libcef at run time, so the feature changes nothing there.
 runtime-linking = ["cef-dll-sys/runtime-linking"]
@@ -73,9 +74,6 @@ clap = { workspace = true, optional = true }
 cargo_metadata = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
 serde_json = { workspace = true, optional = true }
-
-[build-dependencies]
-cfg_aliases.workspace = true
 
 [target.'cfg(target_os = "windows")'.dependencies]
 windows-sys.workspace = true

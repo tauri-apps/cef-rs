@@ -9,7 +9,6 @@ pub mod wrapper;
 #[cfg(target_os = "macos")]
 pub mod application_mac;
 
-#[cfg(runtime_loaded)]
 pub mod library_loader;
 
 #[cfg(target_os = "macos")]
@@ -42,21 +41,13 @@ pub const SEEK_SET: i32 = 0;
 pub const SEEK_CUR: i32 = 1;
 pub const SEEK_END: i32 = 2;
 
-/// Loads libcef once for the tests, if it is loaded at run time.
+/// Loads libcef for the tests.
 #[cfg(test)]
 fn test_load_cef() {
-    #[cfg(runtime_loaded)]
-    {
-        static LOADER: std::sync::OnceLock<library_loader::LibraryLoader> =
-            std::sync::OnceLock::new();
-        LOADER.get_or_init(|| {
-            let cef_dir = sys::get_cef_dir().expect("CEF not found");
-            let loader =
-                library_loader::LibraryLoader::from_library_path(cef_dir.join(sys::LIBRARY_PATH));
-            loader.load().expect("failed to load libcef");
-            loader
-        });
-    }
+    let cef_dir = sys::get_cef_dir().expect("CEF not found");
+    library_loader::LibraryLoader::from_library_path(cef_dir.join(sys::LIBRARY_PATH))
+        .load()
+        .expect("failed to load libcef");
 }
 
 #[cfg(test)]

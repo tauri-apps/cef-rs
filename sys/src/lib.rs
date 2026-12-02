@@ -11,9 +11,7 @@ mod bindings;
 #[cfg(not(runtime_rust_loader))]
 pub use bindings::*;
 
-#[cfg(runtime_loaded)]
 mod loader;
-#[cfg(runtime_loaded)]
 pub use loader::*;
 
 #[cfg(target_os = "windows")]
@@ -86,11 +84,8 @@ mod test {
         use std::ptr::*;
 
         unsafe {
-            #[cfg(runtime_loaded)]
-            {
-                let cef_dir = get_cef_dir().expect("CEF not found");
-                load_library(&cef_dir.join(LIBRARY_PATH)).expect("failed to load libcef");
-            }
+            let cef_dir = get_cef_dir().expect("CEF not found");
+            load_library(&cef_dir.join(LIBRARY_PATH)).expect("failed to load libcef");
 
             assert_eq!(cef_initialize(null(), null(), null_mut(), null_mut()), 0);
         };

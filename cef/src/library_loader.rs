@@ -3,6 +3,10 @@ use std::path::{Path, PathBuf};
 pub use crate::sys::LoadError;
 
 /// Loads the CEF library at run time.
+///
+/// On macOS, and with the `runtime-linking` feature, the process starts without libcef, and
+/// [`Self::load`] loads it. Otherwise libcef is linked at build time, and [`Self::load`] does
+/// nothing. So call [`Self::load`] in all configurations.
 pub struct LibraryLoader {
     path: PathBuf,
 }

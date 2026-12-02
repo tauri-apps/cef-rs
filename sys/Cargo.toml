@@ -19,9 +19,10 @@ sandbox = []
 # linking to it dynamically at build time.
 # The executable can then start without libcef, and the app decides where to load it from.
 #
-# WARNING: this feature is not additive. If any crate in the build turns it on, then every
-# process (also the helper processes) must call `load_library` before any other CEF function.
-# A CEF function that is called before that aborts the process.
+# If any crate in the build turns this on, then every process (also the helper processes) must
+# call `load_library` before any other CEF function. A CEF function that is called before that
+# aborts the process. `load_library` does nothing if libcef is linked at build time, so always
+# call it, and your code works with and without the feature.
 #
 # macOS always loads libcef at run time, so the feature changes nothing there.
 runtime-linking = ["dep:libloading"]

@@ -129,7 +129,8 @@ let loader = cef::library_loader::LibraryLoader::new(&std::env::current_exe().un
 loader.load().expect("cannot load CEF");
 ```
 
-Do this in every process, before any other call into CEF. `LibraryLoader::from_library_path` can
+Do this in every process, before any other call into CEF. Without the feature, `load` does
+nothing, so you can always call it. `LibraryLoader::from_library_path` can
 be used if the library isn't located next to the executable. The `cefsimple` example has a
 `runtime-linking` feature to try this:
 

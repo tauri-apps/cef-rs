@@ -4,6 +4,10 @@
 //! Windows, the `runtime-linking` feature turns it on. The executable then doesn't link to
 //! libcef. Every `cef_*` function of this crate is then a small generated Rust function. It calls
 //! the real function through a table of addresses, and [`load_library`] fills that table.
+//!
+//! Without the feature, an executable on Linux or Windows links to libcef at build time, and the
+//! system loads libcef when the process starts. [`load_library`] then does nothing, so code can
+//! call it in all configurations.
 
 use std::{
     error::Error,
@@ -28,6 +32,7 @@ pub const LIBRARY_PATH: &str = "libcef.so";
 /// The type of `cef_version_info`.
 ///
 /// The bindings don't have it, because `wrapper.h` doesn't include its header.
+#[cfg(runtime_loaded)]
 type VersionInfoFn = unsafe extern "C" fn(entry: c_int) -> c_int;
 
 /// Two threads must not load or unload at the same time.
@@ -138,6 +143,7 @@ impl CefVersion {
     ///
     /// # Safety
     /// `version_info` must be `cef_version_info` of a loaded libcef.
+    #[cfg(runtime_loaded)]
     unsafe fn from_version_info(version_info: VersionInfoFn) -> Self {
         let entry = |entry| unsafe { version_info(entry) };
         Self {
@@ -164,6 +170,7 @@ impl fmt::Display for CefVersion {
 }
 
 /// Fails if `found` is not the version that this crate was built for.
+#[cfg(runtime_loaded)]
 fn check_version(path: &Path, found: CefVersion) -> Result<(), LoadError> {
     if found == CefVersion::EXPECTED {
         Ok(())
@@ -194,6 +201,9 @@ fn with_reason(err: &dyn Error) -> String {
 /// It fails if the file can't be loaded, if it is another version of CEF than the one this crate
 /// was built for (see [`CefVersion::EXPECTED`]), or if it lacks a function that the bindings know.
 ///
+/// On Linux and Windows without the `runtime-linking` feature, libcef is linked at build time.
+/// The system then loaded it when the process started, and this function does nothing.
+///
 /// # Safety
 /// Loading a library runs its start-up code, so `path` must be a libcef.
 pub unsafe fn load_library(path: &Path) -> Result<(), LoadError> {
@@ -205,7 +215,10 @@ pub unsafe fn load_library(path: &Path) -> Result<(), LoadError> {
     }
 }
 
-/// Did [`load_library`] already load libcef?
+/// Is libcef loaded?
+///
+/// This is `true` after [`load_library`] loaded it. It is always `true` if libcef is linked at
+/// build time.
 pub fn is_library_loaded() -> bool {
     platform::is_loaded()
 }
@@ -291,6 +304,23 @@ mod platform {
             LOADED.store(false, Ordering::Release);
         }
         unloaded
+    }
+}
+
+/// libcef is linked at build time, so the system loads it when the process starts.
+#[cfg(not(runtime_loaded))]
+mod platform {
+    use super::LoadError;
+    use std::path::Path;
+
+    /// Does nothing, because libcef is already loaded.
+    pub(super) unsafe fn load(_path: &Path) -> Result<(), LoadError> {
+        Ok(())
+    }
+
+    /// Always `true`, because the process can't start without libcef.
+    pub(super) fn is_loaded() -> bool {
+        true
     }
 }
 
@@ -414,7 +444,7 @@ unsafe fn function<T: Copy>(
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, runtime_loaded))]
 mod tests {
     use super::*;
 
