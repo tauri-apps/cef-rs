@@ -543,7 +543,7 @@ impl Functions {
     ///
     /// `library` must be a libcef with the API of these bindings, so that every function has the
     /// signature of its field. The addresses are only valid while `library` stays loaded.
-    pub(crate) unsafe fn load(library: &::libloading::Library) -> Result<Self, super::LoadError> {
+    pub unsafe fn load(library: &::libloading::Library) -> Result<Self, super::LoadError> {
         Ok(Self {
             cef_api_hash: super::function(library, "cef_api_hash\0")?,
             cef_api_version: super::function(library, "cef_api_version\0")?,

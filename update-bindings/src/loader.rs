@@ -80,7 +80,7 @@ pub use crate::bindings::*;
             }
         };
         let load = quote! {
-            pub(crate) unsafe fn load(
+            pub unsafe fn load(
                 library: &::libloading::Library,
             ) -> Result<Self, super::LoadError> {
                 Ok(Self {
