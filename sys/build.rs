@@ -12,6 +12,9 @@ fn main() -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Finds or downloads the CEF distribution, builds its C++ wrapper, and tells cargo what to link.
+///
+/// On Linux and Windows it also copies the CEF runtime files to the target folder.
 #[cfg(not(feature = "dox"))]
 fn build_cef() -> anyhow::Result<()> {
     use download_cef::OsAndArch;

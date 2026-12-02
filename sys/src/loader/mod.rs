@@ -220,6 +220,7 @@ pub unsafe fn unload_library() -> bool {
     unsafe { platform::unload() }
 }
 
+/// Loads libcef through `cef_load_library` from CEF's own wrapper.
 #[cfg(target_os = "macos")]
 mod platform {
     use super::{check_version, CefVersion, LoadError};
@@ -231,6 +232,7 @@ mod platform {
         sync::atomic::{AtomicBool, Ordering},
     };
 
+    /// Is libcef loaded?
     static LOADED: AtomicBool = AtomicBool::new(false);
 
     unsafe extern "C" {
@@ -238,6 +240,9 @@ mod platform {
         fn cef_version_info(entry: c_int) -> c_int;
     }
 
+    /// Loads libcef from `path` and checks its version.
+    ///
+    /// Unloads it again if it is another version of CEF.
     pub(super) unsafe fn load(path: &Path) -> Result<(), LoadError> {
         let library_error = |source: Box<dyn std::error::Error + Send + Sync>| LoadError::Library {
             path: path.to_owned(),
@@ -265,10 +270,12 @@ mod platform {
         Ok(())
     }
 
+    /// Did [`load`] load libcef?
     pub(super) fn is_loaded() -> bool {
         LOADED.load(Ordering::Acquire)
     }
 
+    /// Unloads libcef. Returns `false` if CEF could not unload it.
     pub(super) unsafe fn unload() -> bool {
         if !is_loaded() {
             return true;
@@ -281,20 +288,25 @@ mod platform {
     }
 }
 
+/// Loads libcef with `libloading`, and keeps the addresses of its functions in [`Functions`].
 #[cfg(runtime_rust_loader)]
 mod platform {
     use super::{check_version, CefVersion, Functions, LoadError, VersionInfoFn};
     use std::{path::Path, sync::OnceLock};
 
+    /// The loaded libcef.
     struct Loaded {
+        /// The addresses of the functions of libcef.
         functions: Functions,
 
         /// Keeps libcef loaded.
         _library: libloading::Library,
     }
 
+    /// Set once by [`load`], and never cleared.
     static LOADED: OnceLock<Loaded> = OnceLock::new();
 
+    /// Loads libcef from `path`, checks its version, and looks up all its functions.
     pub(super) unsafe fn load(path: &Path) -> Result<(), LoadError> {
         let library = unsafe { open(path) }?;
 
@@ -313,10 +325,12 @@ mod platform {
         Ok(())
     }
 
+    /// Did [`load`] load libcef?
     pub(super) fn is_loaded() -> bool {
         LOADED.get().is_some()
     }
 
+    /// Opens the library at `path`, without looking up any function.
     pub(super) unsafe fn open(path: &Path) -> Result<libloading::Library, LoadError> {
         #[cfg(target_os = "windows")]
         let library = {
@@ -348,6 +362,9 @@ mod platform {
         })
     }
 
+    /// The functions of libcef.
+    ///
+    /// Panics if [`load`] has not loaded libcef.
     #[inline]
     pub(super) fn functions() -> &'static Functions {
         match LOADED.get() {
