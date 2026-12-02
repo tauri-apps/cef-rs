@@ -8,7 +8,7 @@
     clippy::all
 )]
 mod bindings;
-#[cfg(not(rust_loader))]
+#[cfg(not(runtime_rust_loader))]
 pub use bindings::*;
 
 #[cfg(runtime_loaded)]

@@ -23,34 +23,34 @@ pub const LIBRARY_PATH: &str = "libcef.dll";
 #[cfg(target_os = "linux")]
 pub const LIBRARY_PATH: &str = "libcef.so";
 
-#[cfg(all(rust_loader, target_os = "linux", target_arch = "x86_64"))]
+#[cfg(all(runtime_rust_loader, target_os = "linux", target_arch = "x86_64"))]
 mod x86_64_unknown_linux_gnu;
-#[cfg(all(rust_loader, target_os = "linux", target_arch = "x86_64"))]
+#[cfg(all(runtime_rust_loader, target_os = "linux", target_arch = "x86_64"))]
 pub use x86_64_unknown_linux_gnu::*;
 
-#[cfg(all(rust_loader, target_os = "linux", target_arch = "aarch64"))]
+#[cfg(all(runtime_rust_loader, target_os = "linux", target_arch = "aarch64"))]
 mod aarch64_unknown_linux_gnu;
-#[cfg(all(rust_loader, target_os = "linux", target_arch = "aarch64"))]
+#[cfg(all(runtime_rust_loader, target_os = "linux", target_arch = "aarch64"))]
 pub use aarch64_unknown_linux_gnu::*;
 
-#[cfg(all(rust_loader, target_os = "linux", target_arch = "arm"))]
+#[cfg(all(runtime_rust_loader, target_os = "linux", target_arch = "arm"))]
 mod arm_unknown_linux_gnueabi;
-#[cfg(all(rust_loader, target_os = "linux", target_arch = "arm"))]
+#[cfg(all(runtime_rust_loader, target_os = "linux", target_arch = "arm"))]
 pub use arm_unknown_linux_gnueabi::*;
 
-#[cfg(all(rust_loader, target_os = "windows", target_arch = "x86_64"))]
+#[cfg(all(runtime_rust_loader, target_os = "windows", target_arch = "x86_64"))]
 mod x86_64_pc_windows_msvc;
-#[cfg(all(rust_loader, target_os = "windows", target_arch = "x86_64"))]
+#[cfg(all(runtime_rust_loader, target_os = "windows", target_arch = "x86_64"))]
 pub use x86_64_pc_windows_msvc::*;
 
-#[cfg(all(rust_loader, target_os = "windows", target_arch = "x86"))]
+#[cfg(all(runtime_rust_loader, target_os = "windows", target_arch = "x86"))]
 mod i686_pc_windows_msvc;
-#[cfg(all(rust_loader, target_os = "windows", target_arch = "x86"))]
+#[cfg(all(runtime_rust_loader, target_os = "windows", target_arch = "x86"))]
 pub use i686_pc_windows_msvc::*;
 
-#[cfg(all(rust_loader, target_os = "windows", target_arch = "aarch64"))]
+#[cfg(all(runtime_rust_loader, target_os = "windows", target_arch = "aarch64"))]
 mod aarch64_pc_windows_msvc;
-#[cfg(all(rust_loader, target_os = "windows", target_arch = "aarch64"))]
+#[cfg(all(runtime_rust_loader, target_os = "windows", target_arch = "aarch64"))]
 pub use aarch64_pc_windows_msvc::*;
 
 /// Why [`load_library`] failed.
@@ -179,7 +179,7 @@ mod platform {
     }
 }
 
-#[cfg(rust_loader)]
+#[cfg(runtime_rust_loader)]
 mod platform {
     use super::{Functions, LoadError};
     use std::{path::Path, sync::OnceLock};
@@ -259,12 +259,12 @@ mod platform {
 }
 
 // Used by the generated functions.
-#[cfg(rust_loader)]
+#[cfg(runtime_rust_loader)]
 use platform::functions;
 
 /// Looks up the function `name` in `library`. `name` ends with a NUL byte, which the lookup
 /// needs.
-#[cfg(rust_loader)]
+#[cfg(runtime_rust_loader)]
 unsafe fn function<T: Copy>(
     library: &libloading::Library,
     name: &'static str,
@@ -291,7 +291,7 @@ mod tests {
         let message = error.to_string();
         assert!(message.contains("no-such-folder"), "{message}");
         // The message gives the system's reason after libloading's own.
-        #[cfg(rust_loader)]
+        #[cfg(runtime_rust_loader)]
         assert!(message.matches(": ").count() >= 2, "{message}");
     }
 }
