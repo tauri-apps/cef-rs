@@ -379,7 +379,9 @@ mod platform {
     fn not_loaded() -> ! {
         panic!(
             "A CEF function was called before libcef was loaded. \
-            The `runtime-linking` feature is on, so every process must first call \
+            The `runtime-linking` feature of `cef` or `cef-dll-sys` is on. \
+            One of your dependencies may have turned it on. \
+            With this feature, every process must first call \
             `cef::library_loader::LibraryLoader::load` (or `cef_dll_sys::load_library`)."
         )
     }
