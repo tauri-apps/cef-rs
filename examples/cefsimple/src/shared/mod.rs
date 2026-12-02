@@ -6,22 +6,12 @@ pub mod resources;
 pub mod simple_app;
 pub mod simple_handler;
 
-#[cfg(runtime_loaded)]
 pub type Library = library_loader::LibraryLoader;
-
-#[cfg(not(runtime_loaded))]
-pub struct Library;
 
 #[allow(dead_code)]
 pub fn load_cef() -> Library {
-    #[cfg(runtime_loaded)]
-    let library = {
-        let loader = library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), false);
-        loader.load().expect("cannot load CEF");
-        loader
-    };
-    #[cfg(not(runtime_loaded))]
-    let library = Library;
+    let library = library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), false);
+    library.load().expect("cannot load CEF");
 
     // Initialize the CEF API version.
     let _ = api_hash(sys::CEF_API_VERSION_LAST, 0);

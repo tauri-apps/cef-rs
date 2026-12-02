@@ -35,9 +35,6 @@ cef = { workspace = true, features = [
     "build-util",
 ] }
 
-[build-dependencies]
-cfg_aliases.workspace = true
-
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2.workspace = true
 objc2-foundation.workspace = true

@@ -347,7 +347,6 @@ fn main() -> std::process::ExitCode {
     #[cfg(all(target_os = "windows", debug_assertions))]
     pix::load_winpix_gpu_capturer().unwrap();
 
-    #[cfg(runtime_loaded)]
     let _loader = {
         let loader = library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), false);
         loader.load().expect("cannot load CEF");
