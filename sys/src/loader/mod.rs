@@ -6,7 +6,6 @@
 
 use std::{
     error::Error,
-    fmt::{self, Display, Formatter},
     path::{Path, PathBuf},
     sync::{Mutex, OnceLock},
 };
@@ -50,9 +49,10 @@ mod aarch64_pc_windows_msvc;
 pub use aarch64_pc_windows_msvc::*;
 
 /// Why [`load_library`] failed.
-#[derive(Debug)]
+#[derive(Debug, thiserror::Error)]
 pub enum LoadError {
     /// The library at `path` could not be loaded.
+    #[error("cannot load library {}: {}", path.display(), with_reason(source.as_ref()))]
     Library {
         /// The path that was given to [`load_library`].
         path: PathBuf,
@@ -63,6 +63,7 @@ pub enum LoadError {
 
     /// The library has no function called `name`. It is probably not the version of CEF that
     /// this crate was built for.
+    #[error("the CEF library has no function {name}: {}", with_reason(source.as_ref()))]
     Function {
         /// The name of the missing function.
         name: &'static str,
@@ -72,31 +73,13 @@ pub enum LoadError {
     },
 }
 
-impl Display for LoadError {
-    fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        let source = match self {
-            Self::Library { path, source } => {
-                write!(f, "cannot load library {}: {source}", path.display())?;
-                source
-            }
-            Self::Function { name, source } => {
-                write!(f, "the CEF library has no function {name}: {source}")?;
-                source
-            }
-        };
-        // `libloading` keeps the reason that the system gave in the error's source.
-        match source.source() {
-            Some(reason) => write!(f, ": {reason}"),
-            None => Ok(()),
-        }
-    }
-}
-
-impl Error for LoadError {
-    fn source(&self) -> Option<&(dyn Error + 'static)> {
-        match self {
-            Self::Library { source, .. } | Self::Function { source, .. } => Some(source.as_ref()),
-        }
+/// Formats `err`, followed by its source if it has one.
+///
+/// `libloading` keeps the reason that the system gave in the error's source.
+fn with_reason(err: &dyn Error) -> String {
+    match err.source() {
+        Some(reason) => format!("{err}: {reason}"),
+        None => err.to_string(),
     }
 }
 

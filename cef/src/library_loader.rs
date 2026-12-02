@@ -8,9 +8,10 @@ pub use crate::sys::LoadError;
 
 /// Why [`LibraryLoader::load`] failed.
 #[cfg(target_os = "macos")]
-#[derive(Debug)]
+#[derive(Debug, thiserror::Error)]
 pub enum LoadError {
     /// There is no usable framework binary at `path`.
+    #[error("cannot find framework {}: {source}", path.display())]
     NotFound {
         /// Where the framework binary was expected.
         path: PathBuf,
@@ -20,32 +21,11 @@ pub enum LoadError {
     },
 
     /// `cef_load_library` could not load the framework binary at `path`.
+    #[error("cannot load framework {}", path.display())]
     Framework {
         /// The framework binary.
         path: PathBuf,
     },
-}
-
-#[cfg(target_os = "macos")]
-impl std::fmt::Display for LoadError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match self {
-            Self::NotFound { path, source } => {
-                write!(f, "cannot find framework {}: {source}", path.display())
-            }
-            Self::Framework { path } => write!(f, "cannot load framework {}", path.display()),
-        }
-    }
-}
-
-#[cfg(target_os = "macos")]
-impl std::error::Error for LoadError {
-    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
-        match self {
-            Self::NotFound { source, .. } => Some(source),
-            Self::Framework { .. } => None,
-        }
-    }
 }
 
 /// Loads the CEF library at run time.
