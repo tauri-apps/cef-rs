@@ -54,14 +54,20 @@ pub use aarch64_pc_windows_msvc::*;
 pub enum LoadError {
     /// The library at `path` could not be loaded.
     Library {
+        /// The path that was given to [`load_library`].
         path: PathBuf,
+
+        /// The reason the system gave.
         source: Box<dyn Error + Send + Sync>,
     },
 
     /// The library has no function called `name`. It is probably not the version of CEF that
     /// this crate was built for.
     Function {
+        /// The name of the missing function.
         name: &'static str,
+
+        /// The reason the system gave.
         source: Box<dyn Error + Send + Sync>,
     },
 }
@@ -141,8 +147,12 @@ unsafe fn open(path: &Path) -> Result<libloading::Library, LoadError> {
 
         // libcef.dll needs other DLLs from its own folder. With this flag Windows looks there
         // first. The flag only works with an absolute path.
-        let path = std::path::absolute(path).unwrap_or_else(|_| path.to_owned());
-        Library::load_with_flags(path, LOAD_WITH_ALTERED_SEARCH_PATH).map(libloading::Library::from)
+        let absolute_path = std::path::absolute(path).map_err(|source| LoadError::Library {
+            path: path.to_owned(),
+            source: Box::new(source),
+        })?;
+        Library::load_with_flags(absolute_path, LOAD_WITH_ALTERED_SEARCH_PATH)
+            .map(libloading::Library::from)
     };
 
     #[cfg(not(target_os = "windows"))]
