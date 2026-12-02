@@ -110,6 +110,9 @@ pub struct CefVersion {
     /// The major, minor, and patch version of CEF.
     pub cef: [c_int; 3],
 
+    /// The number of the CEF commit (`CEF_COMMIT_NUMBER`).
+    pub commit_number: c_int,
+
     /// The major, minor, build, and patch version of Chromium.
     pub chromium: [c_int; 4],
 }
@@ -122,6 +125,7 @@ impl CefVersion {
             crate::bindings::CEF_VERSION_MINOR,
             crate::bindings::CEF_VERSION_PATCH,
         ],
+        commit_number: crate::bindings::CEF_COMMIT_NUMBER,
         chromium: [
             crate::bindings::CHROME_VERSION_MAJOR,
             crate::bindings::CHROME_VERSION_MINOR,
@@ -138,6 +142,7 @@ impl CefVersion {
         let entry = |entry| unsafe { version_info(entry) };
         Self {
             cef: [entry(0), entry(1), entry(2)],
+            commit_number: entry(3),
             chromium: [entry(4), entry(5), entry(6), entry(7)],
         }
     }
@@ -147,11 +152,12 @@ impl fmt::Display for CefVersion {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let Self {
             cef: [major, minor, patch],
+            commit_number,
             chromium: [chromium_major, chromium_minor, chromium_build, chromium_patch],
         } = self;
         write!(
             f,
-            "{major}.{minor}.{patch} (Chromium \
+            "{major}.{minor}.{patch}, commit {commit_number} (Chromium \
             {chromium_major}.{chromium_minor}.{chromium_build}.{chromium_patch})"
         )
     }
@@ -432,12 +438,11 @@ mod tests {
         let path = Path::new(LIBRARY_PATH);
         assert!(check_version(path, CefVersion::EXPECTED).is_ok());
 
-        let [major, minor, patch] = CefVersion::EXPECTED.cef;
         let found = CefVersion {
-            cef: [major, minor, patch + 1],
+            commit_number: CefVersion::EXPECTED.commit_number + 1,
             ..CefVersion::EXPECTED
         };
-        let err = check_version(path, found).expect_err("accepted another patch version");
+        let err = check_version(path, found).expect_err("accepted another commit of CEF");
         assert!(matches!(err, LoadError::Version { .. }));
         let message = err.to_string();
         assert!(message.contains(&found.to_string()), "{message}");
