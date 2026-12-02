@@ -302,10 +302,12 @@ mod platform {
         check_version(path, unsafe { CefVersion::from_version_info(version_info) })?;
 
         let functions = unsafe { Functions::load(&library) }?;
-        let _ = LOADED.set(Loaded {
-            functions,
-            _library: library,
-        });
+        LOADED
+            .set(Loaded {
+                functions,
+                _library: library,
+            })
+            .ok();
         Ok(())
     }
 
