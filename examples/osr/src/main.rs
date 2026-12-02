@@ -350,7 +350,7 @@ fn main() -> std::process::ExitCode {
     #[cfg(target_os = "macos")]
     let _loader = {
         let loader = library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), false);
-        assert!(loader.load());
+        loader.load().expect("cannot load CEF");
         loader
     };
 

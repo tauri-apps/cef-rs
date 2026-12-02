@@ -124,7 +124,7 @@ way as on macOS:
 
 ```rust
 let loader = cef::library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), false);
-assert!(loader.load());
+loader.load().expect("cannot load CEF");
 ```
 
 Do this in every process, before any other call into CEF. `LibraryLoader::from_library_path` can

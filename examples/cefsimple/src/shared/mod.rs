@@ -17,7 +17,7 @@ pub fn load_cef() -> Library {
     #[cfg(any(target_os = "macos", feature = "load-library"))]
     let library = {
         let loader = library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), false);
-        assert!(loader.load());
+        loader.load().expect("cannot load CEF");
         loader
     };
     #[cfg(not(any(target_os = "macos", feature = "load-library")))]

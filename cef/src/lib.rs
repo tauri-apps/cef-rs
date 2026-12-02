@@ -67,7 +67,9 @@ fn test_init_cef() {
         {
             let cef_dir = sys::get_cef_dir().expect("CEF not found");
             let library = cef_dir.join(sys::LIBRARY_NAME);
-            assert!(library_loader::LibraryLoader::from_library_path(library).load());
+            library_loader::LibraryLoader::from_library_path(library)
+                .load()
+                .expect("failed to load libcef");
         }
 
         assert_eq!(initialize(None, None, None, ptr::null_mut()), 0);
