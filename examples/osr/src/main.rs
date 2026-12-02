@@ -349,7 +349,7 @@ fn main() -> std::process::ExitCode {
 
     let _loader = {
         let loader = library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), false);
-        loader.load().expect("cannot load CEF");
+        unsafe { loader.load() }.expect("cannot load CEF");
         loader
     };
 

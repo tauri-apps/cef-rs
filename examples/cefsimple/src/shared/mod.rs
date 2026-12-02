@@ -11,7 +11,7 @@ pub type Library = library_loader::LibraryLoader;
 #[allow(dead_code)]
 pub fn load_cef() -> Library {
     let library = library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), false);
-    library.load().expect("cannot load CEF");
+    unsafe { library.load() }.expect("cannot load CEF");
 
     // Initialize the CEF API version.
     let _ = api_hash(sys::CEF_API_VERSION_LAST, 0);

@@ -12,7 +12,7 @@ fn main() {
 
     let _loader = {
         let loader = library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), true);
-        loader.load().expect("cannot load CEF");
+        unsafe { loader.load() }.expect("cannot load CEF");
         loader
     };
 

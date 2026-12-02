@@ -45,9 +45,8 @@ pub const SEEK_END: i32 = 2;
 #[cfg(test)]
 fn test_load_cef() {
     let cef_dir = sys::get_cef_dir().expect("CEF not found");
-    library_loader::LibraryLoader::from_library_path(cef_dir.join(sys::LIBRARY_PATH))
-        .load()
-        .expect("failed to load libcef");
+    let loader = library_loader::LibraryLoader::from_library_path(cef_dir.join(sys::LIBRARY_PATH));
+    unsafe { loader.load() }.expect("failed to load libcef");
 }
 
 #[cfg(test)]

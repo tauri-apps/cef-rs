@@ -52,7 +52,11 @@ impl LibraryLoader {
     ///
     /// The library stays loaded when the `LibraryLoader` is dropped. Call [`Self::unload`] to
     /// unload it.
-    pub fn load(&self) -> Result<(), LoadError> {
+    ///
+    /// # Safety
+    /// Loading a library runs its start-up code, so the file that this `LibraryLoader` points
+    /// to must be a CEF library.
+    pub unsafe fn load(&self) -> Result<(), LoadError> {
         unsafe { crate::sys::load_library(&self.path) }
     }
 

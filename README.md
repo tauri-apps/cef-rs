@@ -126,7 +126,8 @@ as on macOS. A missing library is then an `Err`:
 
 ```rust
 let loader = cef::library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), false);
-loader.load().expect("cannot load CEF");
+// Safety: the library next to the executable is a CEF library.
+unsafe { loader.load() }.expect("cannot load CEF");
 ```
 
 Do this in every process, before any other call into CEF. Without the feature, `load` does
