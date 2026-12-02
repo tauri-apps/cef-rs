@@ -180,7 +180,11 @@ fn functions() -> &'static Functions {
 #[cold]
 #[inline(never)]
 fn not_loaded() -> ! {
-    panic!("A CEF function was called before libcef was loaded. Call `load_library` first.")
+    panic!(
+        "A CEF function was called before libcef was loaded. The `load-library` feature is on, \
+        so every process must first call `cef::library_loader::LibraryLoader::load` \
+        (or `cef_dll_sys::load_library`)."
+    )
 }
 
 #[cfg(test)]
