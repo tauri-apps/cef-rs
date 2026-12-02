@@ -67,7 +67,7 @@ pub use aarch64_pc_windows_msvc::*;
 #[derive(Debug, thiserror::Error)]
 pub enum LoadError {
     /// The library at `path` could not be loaded.
-    #[error("cannot load library {}: {}", path.display(), with_reason(source.as_ref()))]
+    #[error("cannot load the CEF library: {}. Path: {path:?}", with_reason(source.as_ref()))]
     Library {
         /// The path that was given to [`load_library`].
         path: PathBuf,
@@ -77,7 +77,7 @@ pub enum LoadError {
     },
 
     /// The library is another version of CEF than the one this crate was built for.
-    #[error("the CEF library {} is version {found}, not {expected}", path.display())]
+    #[error("the CEF library is version {found}, but this crate needs {expected}. Path: {path:?}")]
     Version {
         /// The path that was given to [`load_library`].
         path: PathBuf,
@@ -94,7 +94,7 @@ pub enum LoadError {
     /// It is probably not the version of CEF that this crate was built for.
     ///
     /// Only Linux and Windows report this. On macOS, CEF reports it as [`Self::Library`].
-    #[error("the CEF library has no function {name}: {}", with_reason(source.as_ref()))]
+    #[error("the CEF library has no function {name:?}: {}", with_reason(source.as_ref()))]
     Function {
         /// The name of the missing function.
         name: &'static str,
@@ -415,12 +415,15 @@ mod tests {
         let path = Path::new("no-such-folder").join(LIBRARY_PATH);
         let error =
             unsafe { platform::load(&path) }.expect_err("loaded a library that isn't there");
-        assert!(matches!(error, LoadError::Library { .. }));
+        let LoadError::Library { source, .. } = &error else {
+            panic!("expected `LoadError::Library`, got {error:?}");
+        };
         let message = error.to_string();
-        assert!(message.contains("no-such-folder"), "{message}");
-        // The message gives the system's reason after libloading's own.
-        #[cfg(runtime_rust_loader)]
-        assert!(message.matches(": ").count() >= 2, "{message}");
+        assert!(message.ends_with(&format!("{path:?}")), "{message}");
+        assert!(message.contains(&source.to_string()), "{message}");
+        if let Some(reason) = source.source() {
+            assert!(message.contains(&reason.to_string()), "{message}");
+        }
     }
 
     #[test]
@@ -441,5 +444,6 @@ mod tests {
             message.contains(&CefVersion::EXPECTED.to_string()),
             "{message}"
         );
+        assert!(message.ends_with(&format!("{path:?}")), "{message}");
     }
 }
