@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-pub use crate::sys::LoadError;
+pub use crate::sys::{LoadError, UnloadError};
 
 /// Loads the CEF library at run time.
 ///
@@ -69,20 +69,15 @@ impl LibraryLoader {
     /// releases it then. That is not an error, also not on macOS.
     ///
     /// Only macOS can unload libcef (with `dlclose`), see `cef_dll_sys::unload_library`. On
-    /// Linux and Windows this does nothing, and the library stays loaded until the process
-    /// ends.
-    ///
-    /// Returns `false` if CEF could not unload the library.
+    /// Linux and Windows this does nothing and returns `Ok`, and the library stays loaded until
+    /// the process ends.
     ///
     /// # Safety
     /// No function of CEF may be called after this, until [`Self::load`] loads it again.
-    pub unsafe fn unload(&self) -> bool {
+    pub unsafe fn unload(&self) -> Result<(), UnloadError> {
         #[cfg(target_os = "macos")]
-        let unloaded = unsafe { crate::sys::unload_library() };
+        unsafe { crate::sys::unload_library() }?;
 
-        #[cfg(not(target_os = "macos"))]
-        let unloaded = true;
-
-        unloaded
+        Ok(())
     }
 }

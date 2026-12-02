@@ -109,6 +109,11 @@ pub enum LoadError {
     },
 }
 
+/// CEF could not unload libcef.
+#[derive(Debug, thiserror::Error)]
+#[error("CEF could not unload its library")]
+pub struct UnloadError;
+
 /// A version of CEF, and the version of Chromium it is built on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct CefVersion {
@@ -229,12 +234,12 @@ pub fn is_library_loaded() -> bool {
 /// loader keeps the function addresses in a `OnceLock`, which every CEF call reads without a
 /// lock. It can't be cleared, so libcef stays loaded until the process ends.
 ///
-/// Returns `false` if CEF could not unload it.
+/// It does nothing if libcef is not loaded.
 ///
 /// # Safety
 /// No function of CEF may be called after this, until [`load_library`] loads it again.
 #[cfg(target_os = "macos")]
-pub unsafe fn unload_library() -> bool {
+pub unsafe fn unload_library() -> Result<(), UnloadError> {
     let _guard = LOADING.lock().unwrap_or_else(|poison| poison.into_inner());
     unsafe { platform::unload() }
 }
@@ -242,7 +247,7 @@ pub unsafe fn unload_library() -> bool {
 /// Loads libcef through `cef_load_library` from CEF's own wrapper.
 #[cfg(target_os = "macos")]
 mod platform {
-    use super::{check_version, CefVersion, LoadError};
+    use super::{check_version, CefVersion, LoadError, UnloadError};
     use std::{
         ffi::CString,
         os::raw::c_int,
@@ -294,16 +299,17 @@ mod platform {
         LOADED.load(Ordering::Acquire)
     }
 
-    /// Unloads libcef. Returns `false` if CEF could not unload it.
-    pub(super) unsafe fn unload() -> bool {
+    /// Unloads libcef, if it is loaded.
+    pub(super) unsafe fn unload() -> Result<(), UnloadError> {
         if !is_loaded() {
-            return true;
+            return Ok(());
         }
-        let unloaded = unsafe { crate::cef_unload_library() } == 1;
-        if unloaded {
+        if unsafe { crate::cef_unload_library() } == 1 {
             LOADED.store(false, Ordering::Release);
+            Ok(())
+        } else {
+            Err(UnloadError)
         }
-        unloaded
     }
 }
 
