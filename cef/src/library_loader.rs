@@ -45,17 +45,29 @@ impl LibraryLoader {
     ///
     /// Call this in every process, before any other function of CEF.
     /// It does nothing if the library is already loaded.
+    ///
+    /// The library stays loaded when the `LibraryLoader` is dropped. Call [`Self::unload`] to
+    /// unload it.
     pub fn load(&self) -> Result<(), LoadError> {
         unsafe { crate::sys::load_library(&self.path) }
     }
-}
 
-impl Drop for LibraryLoader {
-    fn drop(&mut self) {
-        // Only macOS can unload libcef, see `cef_dll_sys::unload_library`.
+    /// Unloads the library, on the platforms that can do that.
+    ///
+    /// Only macOS can unload libcef, see `cef_dll_sys::unload_library`. On Linux and Windows
+    /// this does nothing, and the library stays loaded until the process ends.
+    ///
+    /// Returns `false` if CEF could not unload the library.
+    ///
+    /// # Safety
+    /// No function of CEF may be called after this, until [`Self::load`] loads it again.
+    pub unsafe fn unload(&self) -> bool {
         #[cfg(target_os = "macos")]
-        if !unsafe { crate::sys::unload_library() } {
-            eprintln!("cannot unload framework {}", self.path.display());
-        }
+        let unloaded = unsafe { crate::sys::unload_library() };
+
+        #[cfg(not(target_os = "macos"))]
+        let unloaded = true;
+
+        unloaded
     }
 }
