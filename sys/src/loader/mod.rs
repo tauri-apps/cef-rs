@@ -7,6 +7,8 @@
 
 use std::{
     error::Error,
+    fmt,
+    os::raw::c_int,
     path::{Path, PathBuf},
     sync::Mutex,
 };
@@ -66,6 +68,19 @@ pub enum LoadError {
         source: Box<dyn Error + Send + Sync>,
     },
 
+    /// The library is another version of CEF than the one this crate was built for.
+    #[error("the CEF library {} is version {found}, not {expected}", path.display())]
+    Version {
+        /// The path that was given to [`load_library`].
+        path: PathBuf,
+
+        /// The version this crate was built for.
+        expected: CefVersion,
+
+        /// The version of the library at `path`.
+        found: CefVersion,
+    },
+
     /// The library has no function called `name`. It is probably not the version of CEF that
     /// this crate was built for.
     ///
@@ -78,6 +93,76 @@ pub enum LoadError {
         /// The reason the system gave.
         source: Box<dyn Error + Send + Sync>,
     },
+}
+
+/// A version of CEF, and the version of Chromium it is built on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CefVersion {
+    /// The major, minor, and patch version of CEF.
+    pub cef: [c_int; 3],
+
+    /// The major, minor, build, and patch version of Chromium.
+    pub chromium: [c_int; 4],
+}
+
+impl CefVersion {
+    /// The version that this crate was built for.
+    pub const EXPECTED: Self = Self {
+        cef: [
+            crate::bindings::CEF_VERSION_MAJOR,
+            crate::bindings::CEF_VERSION_MINOR,
+            crate::bindings::CEF_VERSION_PATCH,
+        ],
+        chromium: [
+            crate::bindings::CHROME_VERSION_MAJOR,
+            crate::bindings::CHROME_VERSION_MINOR,
+            crate::bindings::CHROME_VERSION_BUILD,
+            crate::bindings::CHROME_VERSION_PATCH,
+        ],
+    };
+
+    /// Reads the version of a loaded libcef through its `cef_version_info` function.
+    ///
+    /// # Safety
+    /// `version_info` must be `cef_version_info` of a loaded libcef.
+    unsafe fn from_version_info(version_info: VersionInfoFn) -> Self {
+        let entry = |entry| unsafe { version_info(entry) };
+        Self {
+            cef: [entry(0), entry(1), entry(2)],
+            chromium: [entry(4), entry(5), entry(6), entry(7)],
+        }
+    }
+}
+
+impl fmt::Display for CefVersion {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let Self {
+            cef: [major, minor, patch],
+            chromium: [chromium_major, chromium_minor, chromium_build, chromium_patch],
+        } = self;
+        write!(
+            f,
+            "{major}.{minor}.{patch} (Chromium \
+            {chromium_major}.{chromium_minor}.{chromium_build}.{chromium_patch})"
+        )
+    }
+}
+
+/// The type of `cef_version_info`. The bindings don't have it, because `wrapper.h` doesn't
+/// include its header.
+type VersionInfoFn = unsafe extern "C" fn(entry: c_int) -> c_int;
+
+/// Fails if `found` is not the version that this crate was built for.
+fn check_version(path: &Path, found: CefVersion) -> Result<(), LoadError> {
+    if found == CefVersion::EXPECTED {
+        Ok(())
+    } else {
+        Err(LoadError::Version {
+            path: path.to_owned(),
+            expected: CefVersion::EXPECTED,
+            found,
+        })
+    }
 }
 
 /// Formats `err`, followed by its source if it has one.
@@ -98,11 +183,11 @@ static LOADING: Mutex<()> = Mutex::new(());
 /// Call this once, before any other function of CEF. Do it in every process, so also in the
 /// helper processes that CEF starts. It does nothing if libcef is already loaded.
 ///
-/// It fails if the file can't be loaded, or if it lacks a function that the bindings know.
+/// It fails if the file can't be loaded, if it is another version of CEF than the one this crate
+/// was built for (see [`CefVersion::EXPECTED`]), or if it lacks a function that the bindings know.
 ///
 /// # Safety
-/// Loading a library runs its start-up code. `path` must be a libcef of the version this crate
-/// was built for.
+/// Loading a library runs its start-up code, so `path` must be a libcef.
 pub unsafe fn load_library(path: &Path) -> Result<(), LoadError> {
     let _guard = LOADING.lock().unwrap_or_else(|poison| poison.into_inner());
     if is_library_loaded() {
@@ -135,15 +220,21 @@ pub unsafe fn unload_library() -> bool {
 
 #[cfg(target_os = "macos")]
 mod platform {
-    use super::LoadError;
+    use super::{check_version, CefVersion, LoadError};
     use std::{
         ffi::CString,
+        os::raw::c_int,
         os::unix::ffi::OsStrExt as _,
         path::Path,
         sync::atomic::{AtomicBool, Ordering},
     };
 
     static LOADED: AtomicBool = AtomicBool::new(false);
+
+    unsafe extern "C" {
+        /// From CEF's wrapper, which forwards it to the loaded libcef.
+        fn cef_version_info(entry: c_int) -> c_int;
+    }
 
     pub(super) unsafe fn load(path: &Path) -> Result<(), LoadError> {
         let library_error = |source: Box<dyn std::error::Error + Send + Sync>| LoadError::Library {
@@ -158,12 +249,18 @@ mod platform {
         let c_path = CString::new(canonical_path.as_os_str().as_bytes())
             .map_err(|err| library_error(err.into()))?;
 
-        if unsafe { crate::cef_load_library(c_path.as_ptr()) } == 1 {
-            LOADED.store(true, Ordering::Release);
-            Ok(())
-        } else {
-            Err(library_error("`cef_load_library` failed".into()))
+        if unsafe { crate::cef_load_library(c_path.as_ptr()) } != 1 {
+            return Err(library_error("`cef_load_library` failed".into()));
         }
+
+        let version = unsafe { CefVersion::from_version_info(cef_version_info) };
+        if let Err(err) = check_version(path, version) {
+            unsafe { crate::cef_unload_library() };
+            return Err(err);
+        }
+
+        LOADED.store(true, Ordering::Release);
+        Ok(())
     }
 
     pub(super) fn is_loaded() -> bool {
@@ -184,7 +281,7 @@ mod platform {
 
 #[cfg(runtime_rust_loader)]
 mod platform {
-    use super::{Functions, LoadError};
+    use super::{check_version, CefVersion, Functions, LoadError, VersionInfoFn};
     use std::{path::Path, sync::OnceLock};
 
     struct Loaded {
@@ -198,6 +295,12 @@ mod platform {
 
     pub(super) unsafe fn load(path: &Path) -> Result<(), LoadError> {
         let library = unsafe { open(path) }?;
+
+        // Before the other functions, so that another version gives a clear error.
+        let version_info: VersionInfoFn =
+            unsafe { super::function(&library, "cef_version_info\0") }?;
+        check_version(path, unsafe { CefVersion::from_version_info(version_info) })?;
+
         let functions = unsafe { Functions::load(&library) }?;
         let _ = LOADED.set(Loaded {
             functions,
@@ -296,5 +399,25 @@ mod tests {
         // The message gives the system's reason after libloading's own.
         #[cfg(runtime_rust_loader)]
         assert!(message.matches(": ").count() >= 2, "{message}");
+    }
+
+    #[test]
+    fn test_other_version() {
+        let path = Path::new(LIBRARY_PATH);
+        assert!(check_version(path, CefVersion::EXPECTED).is_ok());
+
+        let [major, minor, patch] = CefVersion::EXPECTED.cef;
+        let found = CefVersion {
+            cef: [major, minor, patch + 1],
+            ..CefVersion::EXPECTED
+        };
+        let error = check_version(path, found).expect_err("accepted another patch version");
+        assert!(matches!(error, LoadError::Version { .. }));
+        let message = error.to_string();
+        assert!(message.contains(&found.to_string()), "{message}");
+        assert!(
+            message.contains(&CefVersion::EXPECTED.to_string()),
+            "{message}"
+        );
     }
 }
