@@ -25,8 +25,9 @@ pub const LIBRARY_PATH: &str = "libcef.dll";
 #[cfg(target_os = "linux")]
 pub const LIBRARY_PATH: &str = "libcef.so";
 
-/// The type of `cef_version_info`. The bindings don't have it, because `wrapper.h` doesn't
-/// include its header.
+/// The type of `cef_version_info`.
+///
+/// The bindings don't have it, because `wrapper.h` doesn't include its header.
 type VersionInfoFn = unsafe extern "C" fn(entry: c_int) -> c_int;
 
 /// Two threads must not load or unload at the same time.
@@ -88,8 +89,9 @@ pub enum LoadError {
         found: CefVersion,
     },
 
-    /// The library has no function called `name`. It is probably not the version of CEF that
-    /// this crate was built for.
+    /// The library has no function called `name`.
+    ///
+    /// It is probably not the version of CEF that this crate was built for.
     ///
     /// Only Linux and Windows report this. On macOS, CEF reports it as [`Self::Library`].
     #[error("the CEF library has no function {name}: {}", with_reason(source.as_ref()))]
@@ -370,8 +372,9 @@ mod platform {
 #[cfg(runtime_rust_loader)]
 use platform::functions;
 
-/// Looks up the function `name` in `library`. `name` ends with a NUL byte, which the lookup
-/// needs.
+/// Looks up the function `name` in `library`.
+///
+/// `name` ends with a NUL byte, which the lookup needs.
 #[cfg(runtime_rust_loader)]
 unsafe fn function<T: Copy>(
     library: &libloading::Library,

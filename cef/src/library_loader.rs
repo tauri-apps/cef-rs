@@ -33,8 +33,10 @@ impl LibraryLoader {
         }
     }
 
-    /// Use the library at `path`, wherever it is. On macOS this is the binary inside the
-    /// framework, on Linux `libcef.so` and on Windows `libcef.dll`.
+    /// Use the library at `path`, wherever it is.
+    ///
+    /// On macOS this is the binary inside the framework, on Linux `libcef.so` and on Windows
+    /// `libcef.dll`.
     pub fn from_library_path(path: impl Into<PathBuf>) -> Self {
         Self { path: path.into() }
     }
