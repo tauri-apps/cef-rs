@@ -4,237 +4,238 @@
 // The functions below shadow the linked functions of the same name.
 pub use crate::bindings::*;
 
+/// The address of every `cef_*` function in a loaded libcef.
+///
+/// The functions in this file call libcef through this table.
 pub(crate) struct Functions {
-    pub cef_api_hash: unsafe extern "C" fn(
+    cef_api_hash: unsafe extern "C" fn(
         version: ::std::os::raw::c_int,
         entry: ::std::os::raw::c_int,
     ) -> *const ::std::os::raw::c_char,
-    pub cef_api_version: unsafe extern "C" fn() -> ::std::os::raw::c_int,
-    pub cef_string_wide_set: unsafe extern "C" fn(
+    cef_api_version: unsafe extern "C" fn() -> ::std::os::raw::c_int,
+    cef_string_wide_set: unsafe extern "C" fn(
         src: *const wchar_t,
         src_len: usize,
         output: *mut cef_string_wide_t,
         copy: ::std::os::raw::c_int,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_utf8_set: unsafe extern "C" fn(
+    cef_string_utf8_set: unsafe extern "C" fn(
         src: *const ::std::os::raw::c_char,
         src_len: usize,
         output: *mut cef_string_utf8_t,
         copy: ::std::os::raw::c_int,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_utf16_set: unsafe extern "C" fn(
+    cef_string_utf16_set: unsafe extern "C" fn(
         src: *const char16_t,
         src_len: usize,
         output: *mut cef_string_utf16_t,
         copy: ::std::os::raw::c_int,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_wide_clear: unsafe extern "C" fn(str_: *mut cef_string_wide_t),
-    pub cef_string_utf8_clear: unsafe extern "C" fn(str_: *mut cef_string_utf8_t),
-    pub cef_string_utf16_clear: unsafe extern "C" fn(str_: *mut cef_string_utf16_t),
-    pub cef_string_wide_cmp: unsafe extern "C" fn(
+    cef_string_wide_clear: unsafe extern "C" fn(str_: *mut cef_string_wide_t),
+    cef_string_utf8_clear: unsafe extern "C" fn(str_: *mut cef_string_utf8_t),
+    cef_string_utf16_clear: unsafe extern "C" fn(str_: *mut cef_string_utf16_t),
+    cef_string_wide_cmp: unsafe extern "C" fn(
         str1: *const cef_string_wide_t,
         str2: *const cef_string_wide_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_utf8_cmp: unsafe extern "C" fn(
+    cef_string_utf8_cmp: unsafe extern "C" fn(
         str1: *const cef_string_utf8_t,
         str2: *const cef_string_utf8_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_utf16_cmp: unsafe extern "C" fn(
+    cef_string_utf16_cmp: unsafe extern "C" fn(
         str1: *const cef_string_utf16_t,
         str2: *const cef_string_utf16_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_wide_to_utf8: unsafe extern "C" fn(
+    cef_string_wide_to_utf8: unsafe extern "C" fn(
         src: *const wchar_t,
         src_len: usize,
         output: *mut cef_string_utf8_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_utf8_to_wide: unsafe extern "C" fn(
+    cef_string_utf8_to_wide: unsafe extern "C" fn(
         src: *const ::std::os::raw::c_char,
         src_len: usize,
         output: *mut cef_string_wide_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_wide_to_utf16: unsafe extern "C" fn(
+    cef_string_wide_to_utf16: unsafe extern "C" fn(
         src: *const wchar_t,
         src_len: usize,
         output: *mut cef_string_utf16_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_utf16_to_wide: unsafe extern "C" fn(
+    cef_string_utf16_to_wide: unsafe extern "C" fn(
         src: *const char16_t,
         src_len: usize,
         output: *mut cef_string_wide_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_utf8_to_utf16: unsafe extern "C" fn(
+    cef_string_utf8_to_utf16: unsafe extern "C" fn(
         src: *const ::std::os::raw::c_char,
         src_len: usize,
         output: *mut cef_string_utf16_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_utf16_to_utf8: unsafe extern "C" fn(
+    cef_string_utf16_to_utf8: unsafe extern "C" fn(
         src: *const char16_t,
         src_len: usize,
         output: *mut cef_string_utf8_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_ascii_to_wide: unsafe extern "C" fn(
+    cef_string_ascii_to_wide: unsafe extern "C" fn(
         src: *const ::std::os::raw::c_char,
         src_len: usize,
         output: *mut cef_string_wide_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_ascii_to_utf16: unsafe extern "C" fn(
+    cef_string_ascii_to_utf16: unsafe extern "C" fn(
         src: *const ::std::os::raw::c_char,
         src_len: usize,
         output: *mut cef_string_utf16_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_userfree_wide_alloc: unsafe extern "C" fn() -> cef_string_userfree_wide_t,
-    pub cef_string_userfree_utf8_alloc: unsafe extern "C" fn() -> cef_string_userfree_utf8_t,
-    pub cef_string_userfree_utf16_alloc: unsafe extern "C" fn() -> cef_string_userfree_utf16_t,
-    pub cef_string_userfree_wide_free: unsafe extern "C" fn(str_: cef_string_userfree_wide_t),
-    pub cef_string_userfree_utf8_free: unsafe extern "C" fn(str_: cef_string_userfree_utf8_t),
-    pub cef_string_userfree_utf16_free: unsafe extern "C" fn(str_: cef_string_userfree_utf16_t),
-    pub cef_string_utf16_to_lower: unsafe extern "C" fn(
+    cef_string_userfree_wide_alloc: unsafe extern "C" fn() -> cef_string_userfree_wide_t,
+    cef_string_userfree_utf8_alloc: unsafe extern "C" fn() -> cef_string_userfree_utf8_t,
+    cef_string_userfree_utf16_alloc: unsafe extern "C" fn() -> cef_string_userfree_utf16_t,
+    cef_string_userfree_wide_free: unsafe extern "C" fn(str_: cef_string_userfree_wide_t),
+    cef_string_userfree_utf8_free: unsafe extern "C" fn(str_: cef_string_userfree_utf8_t),
+    cef_string_userfree_utf16_free: unsafe extern "C" fn(str_: cef_string_userfree_utf16_t),
+    cef_string_utf16_to_lower: unsafe extern "C" fn(
         src: *const char16_t,
         src_len: usize,
         output: *mut cef_string_utf16_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_utf16_to_upper: unsafe extern "C" fn(
+    cef_string_utf16_to_upper: unsafe extern "C" fn(
         src: *const char16_t,
         src_len: usize,
         output: *mut cef_string_utf16_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_list_alloc: unsafe extern "C" fn() -> cef_string_list_t,
-    pub cef_string_list_size: unsafe extern "C" fn(list: cef_string_list_t) -> usize,
-    pub cef_string_list_value: unsafe extern "C" fn(
+    cef_string_list_alloc: unsafe extern "C" fn() -> cef_string_list_t,
+    cef_string_list_size: unsafe extern "C" fn(list: cef_string_list_t) -> usize,
+    cef_string_list_value: unsafe extern "C" fn(
         list: cef_string_list_t,
         index: usize,
         value: *mut cef_string_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_list_append:
+    cef_string_list_append:
         unsafe extern "C" fn(list: cef_string_list_t, value: *const cef_string_t),
-    pub cef_string_list_clear: unsafe extern "C" fn(list: cef_string_list_t),
-    pub cef_string_list_free: unsafe extern "C" fn(list: cef_string_list_t),
-    pub cef_string_list_copy: unsafe extern "C" fn(list: cef_string_list_t) -> cef_string_list_t,
-    pub cef_string_map_alloc: unsafe extern "C" fn() -> cef_string_map_t,
-    pub cef_string_map_size: unsafe extern "C" fn(map: cef_string_map_t) -> usize,
-    pub cef_string_map_find: unsafe extern "C" fn(
+    cef_string_list_clear: unsafe extern "C" fn(list: cef_string_list_t),
+    cef_string_list_free: unsafe extern "C" fn(list: cef_string_list_t),
+    cef_string_list_copy: unsafe extern "C" fn(list: cef_string_list_t) -> cef_string_list_t,
+    cef_string_map_alloc: unsafe extern "C" fn() -> cef_string_map_t,
+    cef_string_map_size: unsafe extern "C" fn(map: cef_string_map_t) -> usize,
+    cef_string_map_find: unsafe extern "C" fn(
         map: cef_string_map_t,
         key: *const cef_string_t,
         value: *mut cef_string_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_map_key: unsafe extern "C" fn(
+    cef_string_map_key: unsafe extern "C" fn(
         map: cef_string_map_t,
         index: usize,
         key: *mut cef_string_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_map_value: unsafe extern "C" fn(
+    cef_string_map_value: unsafe extern "C" fn(
         map: cef_string_map_t,
         index: usize,
         value: *mut cef_string_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_map_append: unsafe extern "C" fn(
+    cef_string_map_append: unsafe extern "C" fn(
         map: cef_string_map_t,
         key: *const cef_string_t,
         value: *const cef_string_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_map_clear: unsafe extern "C" fn(map: cef_string_map_t),
-    pub cef_string_map_free: unsafe extern "C" fn(map: cef_string_map_t),
-    pub cef_string_multimap_alloc: unsafe extern "C" fn() -> cef_string_multimap_t,
-    pub cef_string_multimap_size: unsafe extern "C" fn(map: cef_string_multimap_t) -> usize,
-    pub cef_string_multimap_find_count:
+    cef_string_map_clear: unsafe extern "C" fn(map: cef_string_map_t),
+    cef_string_map_free: unsafe extern "C" fn(map: cef_string_map_t),
+    cef_string_multimap_alloc: unsafe extern "C" fn() -> cef_string_multimap_t,
+    cef_string_multimap_size: unsafe extern "C" fn(map: cef_string_multimap_t) -> usize,
+    cef_string_multimap_find_count:
         unsafe extern "C" fn(map: cef_string_multimap_t, key: *const cef_string_t) -> usize,
-    pub cef_string_multimap_enumerate: unsafe extern "C" fn(
+    cef_string_multimap_enumerate: unsafe extern "C" fn(
         map: cef_string_multimap_t,
         key: *const cef_string_t,
         value_index: usize,
         value: *mut cef_string_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_multimap_key: unsafe extern "C" fn(
+    cef_string_multimap_key: unsafe extern "C" fn(
         map: cef_string_multimap_t,
         index: usize,
         key: *mut cef_string_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_multimap_value: unsafe extern "C" fn(
+    cef_string_multimap_value: unsafe extern "C" fn(
         map: cef_string_multimap_t,
         index: usize,
         value: *mut cef_string_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_multimap_append: unsafe extern "C" fn(
+    cef_string_multimap_append: unsafe extern "C" fn(
         map: cef_string_multimap_t,
         key: *const cef_string_t,
         value: *const cef_string_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_string_multimap_clear: unsafe extern "C" fn(map: cef_string_multimap_t),
-    pub cef_string_multimap_free: unsafe extern "C" fn(map: cef_string_multimap_t),
-    pub cef_time_to_timet: unsafe extern "C" fn(
+    cef_string_multimap_clear: unsafe extern "C" fn(map: cef_string_multimap_t),
+    cef_string_multimap_free: unsafe extern "C" fn(map: cef_string_multimap_t),
+    cef_time_to_timet: unsafe extern "C" fn(
         cef_time: *const cef_time_t,
         time: *mut time_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_time_from_timet:
+    cef_time_from_timet:
         unsafe extern "C" fn(time: time_t, cef_time: *mut cef_time_t) -> ::std::os::raw::c_int,
-    pub cef_time_to_doublet:
+    cef_time_to_doublet:
         unsafe extern "C" fn(cef_time: *const cef_time_t, time: *mut f64) -> ::std::os::raw::c_int,
-    pub cef_time_from_doublet:
+    cef_time_from_doublet:
         unsafe extern "C" fn(time: f64, cef_time: *mut cef_time_t) -> ::std::os::raw::c_int,
-    pub cef_time_now: unsafe extern "C" fn(cef_time: *mut cef_time_t) -> ::std::os::raw::c_int,
-    pub cef_basetime_now: unsafe extern "C" fn() -> cef_basetime_t,
-    pub cef_time_delta: unsafe extern "C" fn(
+    cef_time_now: unsafe extern "C" fn(cef_time: *mut cef_time_t) -> ::std::os::raw::c_int,
+    cef_basetime_now: unsafe extern "C" fn() -> cef_basetime_t,
+    cef_time_delta: unsafe extern "C" fn(
         cef_time1: *const cef_time_t,
         cef_time2: *const cef_time_t,
         delta: *mut ::std::os::raw::c_longlong,
     ) -> ::std::os::raw::c_int,
-    pub cef_time_to_basetime: unsafe extern "C" fn(
+    cef_time_to_basetime: unsafe extern "C" fn(
         from: *const cef_time_t,
         to: *mut cef_basetime_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_time_from_basetime:
+    cef_time_from_basetime:
         unsafe extern "C" fn(from: cef_basetime_t, to: *mut cef_time_t) -> ::std::os::raw::c_int,
-    pub cef_get_xdisplay: unsafe extern "C" fn() -> *mut XDisplay,
-    pub cef_value_create: unsafe extern "C" fn() -> *mut cef_value_t,
-    pub cef_binary_value_create: unsafe extern "C" fn(
+    cef_get_xdisplay: unsafe extern "C" fn() -> *mut XDisplay,
+    cef_value_create: unsafe extern "C" fn() -> *mut cef_value_t,
+    cef_binary_value_create: unsafe extern "C" fn(
         data: *const ::std::os::raw::c_void,
         data_size: usize,
     ) -> *mut cef_binary_value_t,
-    pub cef_dictionary_value_create: unsafe extern "C" fn() -> *mut cef_dictionary_value_t,
-    pub cef_list_value_create: unsafe extern "C" fn() -> *mut cef_list_value_t,
-    pub cef_image_create: unsafe extern "C" fn() -> *mut cef_image_t,
-    pub cef_stream_reader_create_for_file:
+    cef_dictionary_value_create: unsafe extern "C" fn() -> *mut cef_dictionary_value_t,
+    cef_list_value_create: unsafe extern "C" fn() -> *mut cef_list_value_t,
+    cef_image_create: unsafe extern "C" fn() -> *mut cef_image_t,
+    cef_stream_reader_create_for_file:
         unsafe extern "C" fn(fileName: *const cef_string_t) -> *mut cef_stream_reader_t,
-    pub cef_stream_reader_create_for_data: unsafe extern "C" fn(
+    cef_stream_reader_create_for_data: unsafe extern "C" fn(
         data: *mut ::std::os::raw::c_void,
         size: usize,
     ) -> *mut cef_stream_reader_t,
-    pub cef_stream_reader_create_for_handler:
+    cef_stream_reader_create_for_handler:
         unsafe extern "C" fn(handler: *mut cef_read_handler_t) -> *mut cef_stream_reader_t,
-    pub cef_stream_writer_create_for_file:
+    cef_stream_writer_create_for_file:
         unsafe extern "C" fn(fileName: *const cef_string_t) -> *mut cef_stream_writer_t,
-    pub cef_stream_writer_create_for_handler:
+    cef_stream_writer_create_for_handler:
         unsafe extern "C" fn(handler: *mut cef_write_handler_t) -> *mut cef_stream_writer_t,
-    pub cef_drag_data_create: unsafe extern "C" fn() -> *mut cef_drag_data_t,
-    pub cef_process_message_create:
+    cef_drag_data_create: unsafe extern "C" fn() -> *mut cef_drag_data_t,
+    cef_process_message_create:
         unsafe extern "C" fn(name: *const cef_string_t) -> *mut cef_process_message_t,
-    pub cef_request_create: unsafe extern "C" fn() -> *mut cef_request_t,
-    pub cef_post_data_create: unsafe extern "C" fn() -> *mut cef_post_data_t,
-    pub cef_post_data_element_create: unsafe extern "C" fn() -> *mut cef_post_data_element_t,
-    pub cef_cookie_manager_get_global_manager: unsafe extern "C" fn(
+    cef_request_create: unsafe extern "C" fn() -> *mut cef_request_t,
+    cef_post_data_create: unsafe extern "C" fn() -> *mut cef_post_data_t,
+    cef_post_data_element_create: unsafe extern "C" fn() -> *mut cef_post_data_element_t,
+    cef_cookie_manager_get_global_manager: unsafe extern "C" fn(
         callback: *mut _cef_completion_callback_t,
-    )
-        -> *mut cef_cookie_manager_t,
-    pub cef_media_router_get_global:
+    ) -> *mut cef_cookie_manager_t,
+    cef_media_router_get_global:
         unsafe extern "C" fn(callback: *mut _cef_completion_callback_t) -> *mut cef_media_router_t,
-    pub cef_preference_manager_get_chrome_variations_as_switches:
+    cef_preference_manager_get_chrome_variations_as_switches:
         unsafe extern "C" fn(switches: cef_string_list_t),
-    pub cef_preference_manager_get_chrome_variations_as_strings:
+    cef_preference_manager_get_chrome_variations_as_strings:
         unsafe extern "C" fn(strings: cef_string_list_t),
-    pub cef_preference_manager_get_global: unsafe extern "C" fn() -> *mut cef_preference_manager_t,
-    pub cef_request_context_get_global_context:
-        unsafe extern "C" fn() -> *mut cef_request_context_t,
-    pub cef_request_context_create_context: unsafe extern "C" fn(
+    cef_preference_manager_get_global: unsafe extern "C" fn() -> *mut cef_preference_manager_t,
+    cef_request_context_get_global_context: unsafe extern "C" fn() -> *mut cef_request_context_t,
+    cef_request_context_create_context: unsafe extern "C" fn(
         settings: *const _cef_request_context_settings_t,
         handler: *mut _cef_request_context_handler_t,
     ) -> *mut cef_request_context_t,
-    pub cef_request_context_cef_create_context_shared:
+    cef_request_context_cef_create_context_shared:
         unsafe extern "C" fn(
             other: *mut cef_request_context_t,
             handler: *mut _cef_request_context_handler_t,
         ) -> *mut cef_request_context_t,
-    pub cef_browser_host_create_browser: unsafe extern "C" fn(
+    cef_browser_host_create_browser: unsafe extern "C" fn(
         windowInfo: *const cef_window_info_t,
         client: *mut _cef_client_t,
         url: *const cef_string_t,
@@ -242,7 +243,7 @@ pub(crate) struct Functions {
         extra_info: *mut _cef_dictionary_value_t,
         request_context: *mut _cef_request_context_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_browser_host_create_browser_sync: unsafe extern "C" fn(
+    cef_browser_host_create_browser_sync: unsafe extern "C" fn(
         windowInfo: *const cef_window_info_t,
         client: *mut _cef_client_t,
         url: *const cef_string_t,
@@ -250,240 +251,236 @@ pub(crate) struct Functions {
         extra_info: *mut _cef_dictionary_value_t,
         request_context: *mut _cef_request_context_t,
     ) -> *mut cef_browser_t,
-    pub cef_browser_host_get_browser_by_identifier:
+    cef_browser_host_get_browser_by_identifier:
         unsafe extern "C" fn(browser_id: ::std::os::raw::c_int) -> *mut cef_browser_t,
-    pub cef_menu_model_create:
+    cef_menu_model_create:
         unsafe extern "C" fn(delegate: *mut _cef_menu_model_delegate_t) -> *mut cef_menu_model_t,
-    pub cef_print_settings_create: unsafe extern "C" fn() -> *mut cef_print_settings_t,
-    pub cef_response_create: unsafe extern "C" fn() -> *mut cef_response_t,
-    pub cef_is_cert_status_error:
+    cef_print_settings_create: unsafe extern "C" fn() -> *mut cef_print_settings_t,
+    cef_response_create: unsafe extern "C" fn() -> *mut cef_response_t,
+    cef_is_cert_status_error:
         unsafe extern "C" fn(status: cef_cert_status_t) -> ::std::os::raw::c_int,
-    pub cef_command_line_create: unsafe extern "C" fn() -> *mut cef_command_line_t,
-    pub cef_command_line_get_global: unsafe extern "C" fn() -> *mut cef_command_line_t,
-    pub cef_task_runner_get_for_current_thread: unsafe extern "C" fn() -> *mut cef_task_runner_t,
-    pub cef_task_runner_get_for_thread:
+    cef_command_line_create: unsafe extern "C" fn() -> *mut cef_command_line_t,
+    cef_command_line_get_global: unsafe extern "C" fn() -> *mut cef_command_line_t,
+    cef_task_runner_get_for_current_thread: unsafe extern "C" fn() -> *mut cef_task_runner_t,
+    cef_task_runner_get_for_thread:
         unsafe extern "C" fn(threadId: cef_thread_id_t) -> *mut cef_task_runner_t,
-    pub cef_currently_on: unsafe extern "C" fn(threadId: cef_thread_id_t) -> ::std::os::raw::c_int,
-    pub cef_post_task: unsafe extern "C" fn(
+    cef_currently_on: unsafe extern "C" fn(threadId: cef_thread_id_t) -> ::std::os::raw::c_int,
+    cef_post_task: unsafe extern "C" fn(
         threadId: cef_thread_id_t,
         task: *mut cef_task_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_post_delayed_task: unsafe extern "C" fn(
+    cef_post_delayed_task: unsafe extern "C" fn(
         threadId: cef_thread_id_t,
         task: *mut cef_task_t,
         delay_ms: i64,
     ) -> ::std::os::raw::c_int,
-    pub cef_v8_context_get_current_context: unsafe extern "C" fn() -> *mut cef_v8_context_t,
-    pub cef_v8_context_get_entered_context: unsafe extern "C" fn() -> *mut cef_v8_context_t,
-    pub cef_v8_context_in_context: unsafe extern "C" fn() -> ::std::os::raw::c_int,
-    pub cef_v8_backing_store_create:
+    cef_v8_context_get_current_context: unsafe extern "C" fn() -> *mut cef_v8_context_t,
+    cef_v8_context_get_entered_context: unsafe extern "C" fn() -> *mut cef_v8_context_t,
+    cef_v8_context_in_context: unsafe extern "C" fn() -> ::std::os::raw::c_int,
+    cef_v8_backing_store_create:
         unsafe extern "C" fn(byte_length: usize) -> *mut cef_v8_backing_store_t,
-    pub cef_v8_value_create_undefined: unsafe extern "C" fn() -> *mut cef_v8_value_t,
-    pub cef_v8_value_create_null: unsafe extern "C" fn() -> *mut cef_v8_value_t,
-    pub cef_v8_value_create_bool:
+    cef_v8_value_create_undefined: unsafe extern "C" fn() -> *mut cef_v8_value_t,
+    cef_v8_value_create_null: unsafe extern "C" fn() -> *mut cef_v8_value_t,
+    cef_v8_value_create_bool:
         unsafe extern "C" fn(value: ::std::os::raw::c_int) -> *mut cef_v8_value_t,
-    pub cef_v8_value_create_int: unsafe extern "C" fn(value: i32) -> *mut cef_v8_value_t,
-    pub cef_v8_value_create_uint: unsafe extern "C" fn(value: u32) -> *mut cef_v8_value_t,
-    pub cef_v8_value_create_double: unsafe extern "C" fn(value: f64) -> *mut cef_v8_value_t,
-    pub cef_v8_value_create_date: unsafe extern "C" fn(date: cef_basetime_t) -> *mut cef_v8_value_t,
-    pub cef_v8_value_create_string:
+    cef_v8_value_create_int: unsafe extern "C" fn(value: i32) -> *mut cef_v8_value_t,
+    cef_v8_value_create_uint: unsafe extern "C" fn(value: u32) -> *mut cef_v8_value_t,
+    cef_v8_value_create_double: unsafe extern "C" fn(value: f64) -> *mut cef_v8_value_t,
+    cef_v8_value_create_date: unsafe extern "C" fn(date: cef_basetime_t) -> *mut cef_v8_value_t,
+    cef_v8_value_create_string:
         unsafe extern "C" fn(value: *const cef_string_t) -> *mut cef_v8_value_t,
-    pub cef_v8_value_create_object: unsafe extern "C" fn(
+    cef_v8_value_create_object: unsafe extern "C" fn(
         accessor: *mut cef_v8_accessor_t,
         interceptor: *mut cef_v8_interceptor_t,
     ) -> *mut cef_v8_value_t,
-    pub cef_v8_value_create_array:
+    cef_v8_value_create_array:
         unsafe extern "C" fn(length: ::std::os::raw::c_int) -> *mut cef_v8_value_t,
-    pub cef_v8_value_create_array_buffer: unsafe extern "C" fn(
+    cef_v8_value_create_array_buffer: unsafe extern "C" fn(
         buffer: *mut ::std::os::raw::c_void,
         length: usize,
         release_callback: *mut cef_v8_array_buffer_release_callback_t,
     ) -> *mut cef_v8_value_t,
-    pub cef_v8_value_create_array_buffer_with_copy: unsafe extern "C" fn(
+    cef_v8_value_create_array_buffer_with_copy: unsafe extern "C" fn(
         buffer: *mut ::std::os::raw::c_void,
         length: usize,
-    )
-        -> *mut cef_v8_value_t,
-    pub cef_v8_value_create_array_buffer_from_backing_store:
+    ) -> *mut cef_v8_value_t,
+    cef_v8_value_create_array_buffer_from_backing_store:
         unsafe extern "C" fn(backing_store: *mut cef_v8_backing_store_t) -> *mut cef_v8_value_t,
-    pub cef_v8_value_create_function: unsafe extern "C" fn(
+    cef_v8_value_create_function: unsafe extern "C" fn(
         name: *const cef_string_t,
         handler: *mut cef_v8_handler_t,
     ) -> *mut cef_v8_value_t,
-    pub cef_v8_value_create_promise: unsafe extern "C" fn() -> *mut cef_v8_value_t,
-    pub cef_v8_stack_trace_get_current:
+    cef_v8_value_create_promise: unsafe extern "C" fn() -> *mut cef_v8_value_t,
+    cef_v8_stack_trace_get_current:
         unsafe extern "C" fn(frame_limit: ::std::os::raw::c_int) -> *mut cef_v8_stack_trace_t,
-    pub cef_register_scheme_handler_factory: unsafe extern "C" fn(
+    cef_register_scheme_handler_factory: unsafe extern "C" fn(
         scheme_name: *const cef_string_t,
         domain_name: *const cef_string_t,
         factory: *mut cef_scheme_handler_factory_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_clear_scheme_handler_factories: unsafe extern "C" fn() -> ::std::os::raw::c_int,
-    pub cef_execute_process: unsafe extern "C" fn(
+    cef_clear_scheme_handler_factories: unsafe extern "C" fn() -> ::std::os::raw::c_int,
+    cef_execute_process: unsafe extern "C" fn(
         args: *const cef_main_args_t,
         application: *mut cef_app_t,
         windows_sandbox_info: *mut ::std::os::raw::c_void,
     ) -> ::std::os::raw::c_int,
-    pub cef_initialize: unsafe extern "C" fn(
+    cef_initialize: unsafe extern "C" fn(
         args: *const cef_main_args_t,
         settings: *const _cef_settings_t,
         application: *mut cef_app_t,
         windows_sandbox_info: *mut ::std::os::raw::c_void,
     ) -> ::std::os::raw::c_int,
-    pub cef_get_exit_code: unsafe extern "C" fn() -> ::std::os::raw::c_int,
-    pub cef_shutdown: unsafe extern "C" fn(),
-    pub cef_do_message_loop_work: unsafe extern "C" fn(),
-    pub cef_run_message_loop: unsafe extern "C" fn(),
-    pub cef_quit_message_loop: unsafe extern "C" fn(),
-    pub cef_set_nestable_tasks_allowed: unsafe extern "C" fn(allowed: ::std::os::raw::c_int),
-    pub cef_component_updater_get: unsafe extern "C" fn() -> *mut cef_component_updater_t,
-    pub cef_crash_reporting_enabled: unsafe extern "C" fn() -> ::std::os::raw::c_int,
-    pub cef_set_crash_key_value:
+    cef_get_exit_code: unsafe extern "C" fn() -> ::std::os::raw::c_int,
+    cef_shutdown: unsafe extern "C" fn(),
+    cef_do_message_loop_work: unsafe extern "C" fn(),
+    cef_run_message_loop: unsafe extern "C" fn(),
+    cef_quit_message_loop: unsafe extern "C" fn(),
+    cef_set_nestable_tasks_allowed: unsafe extern "C" fn(allowed: ::std::os::raw::c_int),
+    cef_component_updater_get: unsafe extern "C" fn() -> *mut cef_component_updater_t,
+    cef_crash_reporting_enabled: unsafe extern "C" fn() -> ::std::os::raw::c_int,
+    cef_set_crash_key_value:
         unsafe extern "C" fn(key: *const cef_string_t, value: *const cef_string_t),
-    pub cef_create_directory:
+    cef_create_directory:
         unsafe extern "C" fn(full_path: *const cef_string_t) -> ::std::os::raw::c_int,
-    pub cef_get_temp_directory:
+    cef_get_temp_directory:
         unsafe extern "C" fn(temp_dir: *mut cef_string_t) -> ::std::os::raw::c_int,
-    pub cef_create_new_temp_directory: unsafe extern "C" fn(
+    cef_create_new_temp_directory: unsafe extern "C" fn(
         prefix: *const cef_string_t,
         new_temp_path: *mut cef_string_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_create_temp_directory_in_directory: unsafe extern "C" fn(
+    cef_create_temp_directory_in_directory: unsafe extern "C" fn(
         base_dir: *const cef_string_t,
         prefix: *const cef_string_t,
         new_dir: *mut cef_string_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_directory_exists:
-        unsafe extern "C" fn(path: *const cef_string_t) -> ::std::os::raw::c_int,
-    pub cef_delete_file: unsafe extern "C" fn(
+    cef_directory_exists: unsafe extern "C" fn(path: *const cef_string_t) -> ::std::os::raw::c_int,
+    cef_delete_file: unsafe extern "C" fn(
         path: *const cef_string_t,
         recursive: ::std::os::raw::c_int,
     ) -> ::std::os::raw::c_int,
-    pub cef_zip_directory: unsafe extern "C" fn(
+    cef_zip_directory: unsafe extern "C" fn(
         src_dir: *const cef_string_t,
         dest_file: *const cef_string_t,
         include_hidden_files: ::std::os::raw::c_int,
     ) -> ::std::os::raw::c_int,
-    pub cef_load_crlsets_file: unsafe extern "C" fn(path: *const cef_string_t),
-    pub cef_is_rtl: unsafe extern "C" fn() -> ::std::os::raw::c_int,
-    pub cef_add_cross_origin_whitelist_entry: unsafe extern "C" fn(
+    cef_load_crlsets_file: unsafe extern "C" fn(path: *const cef_string_t),
+    cef_is_rtl: unsafe extern "C" fn() -> ::std::os::raw::c_int,
+    cef_add_cross_origin_whitelist_entry: unsafe extern "C" fn(
         source_origin: *const cef_string_t,
         target_protocol: *const cef_string_t,
         target_domain: *const cef_string_t,
         allow_target_subdomains: ::std::os::raw::c_int,
     ) -> ::std::os::raw::c_int,
-    pub cef_remove_cross_origin_whitelist_entry: unsafe extern "C" fn(
+    cef_remove_cross_origin_whitelist_entry: unsafe extern "C" fn(
         source_origin: *const cef_string_t,
         target_protocol: *const cef_string_t,
         target_domain: *const cef_string_t,
         allow_target_subdomains: ::std::os::raw::c_int,
     ) -> ::std::os::raw::c_int,
-    pub cef_clear_cross_origin_whitelist: unsafe extern "C" fn() -> ::std::os::raw::c_int,
-    pub cef_resolve_url: unsafe extern "C" fn(
+    cef_clear_cross_origin_whitelist: unsafe extern "C" fn() -> ::std::os::raw::c_int,
+    cef_resolve_url: unsafe extern "C" fn(
         base_url: *const cef_string_t,
         relative_url: *const cef_string_t,
         resolved_url: *mut cef_string_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_parse_url: unsafe extern "C" fn(
+    cef_parse_url: unsafe extern "C" fn(
         url: *const cef_string_t,
         parts: *mut _cef_urlparts_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_create_url: unsafe extern "C" fn(
+    cef_create_url: unsafe extern "C" fn(
         parts: *const _cef_urlparts_t,
         url: *mut cef_string_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_format_url_for_security_display:
+    cef_format_url_for_security_display:
         unsafe extern "C" fn(origin_url: *const cef_string_t) -> cef_string_userfree_t,
-    pub cef_get_mime_type:
+    cef_get_mime_type:
         unsafe extern "C" fn(extension: *const cef_string_t) -> cef_string_userfree_t,
-    pub cef_get_extensions_for_mime_type:
+    cef_get_extensions_for_mime_type:
         unsafe extern "C" fn(mime_type: *const cef_string_t, extensions: cef_string_list_t),
-    pub cef_base64_encode: unsafe extern "C" fn(
+    cef_base64_encode: unsafe extern "C" fn(
         data: *const ::std::os::raw::c_void,
         data_size: usize,
     ) -> cef_string_userfree_t,
-    pub cef_base64_decode:
-        unsafe extern "C" fn(data: *const cef_string_t) -> *mut _cef_binary_value_t,
-    pub cef_uriencode: unsafe extern "C" fn(
+    cef_base64_decode: unsafe extern "C" fn(data: *const cef_string_t) -> *mut _cef_binary_value_t,
+    cef_uriencode: unsafe extern "C" fn(
         text: *const cef_string_t,
         use_plus: ::std::os::raw::c_int,
     ) -> cef_string_userfree_t,
-    pub cef_uridecode: unsafe extern "C" fn(
+    cef_uridecode: unsafe extern "C" fn(
         text: *const cef_string_t,
         convert_to_utf8: ::std::os::raw::c_int,
         unescape_rule: cef_uri_unescape_rule_t,
     ) -> cef_string_userfree_t,
-    pub cef_parse_json: unsafe extern "C" fn(
+    cef_parse_json: unsafe extern "C" fn(
         json_string: *const cef_string_t,
         options: cef_json_parser_options_t,
     ) -> *mut _cef_value_t,
-    pub cef_parse_json_buffer: unsafe extern "C" fn(
+    cef_parse_json_buffer: unsafe extern "C" fn(
         json: *const ::std::os::raw::c_void,
         json_size: usize,
         options: cef_json_parser_options_t,
     ) -> *mut _cef_value_t,
-    pub cef_parse_jsonand_return_error: unsafe extern "C" fn(
+    cef_parse_jsonand_return_error: unsafe extern "C" fn(
         json_string: *const cef_string_t,
         options: cef_json_parser_options_t,
         error_msg_out: *mut cef_string_t,
     ) -> *mut _cef_value_t,
-    pub cef_write_json: unsafe extern "C" fn(
+    cef_write_json: unsafe extern "C" fn(
         node: *mut _cef_value_t,
         options: cef_json_writer_options_t,
     ) -> cef_string_userfree_t,
-    pub cef_get_path:
+    cef_get_path:
         unsafe extern "C" fn(key: cef_path_key_t, path: *mut cef_string_t) -> ::std::os::raw::c_int,
-    pub cef_launch_process:
+    cef_launch_process:
         unsafe extern "C" fn(command_line: *mut _cef_command_line_t) -> ::std::os::raw::c_int,
-    pub cef_resource_bundle_get_global: unsafe extern "C" fn() -> *mut cef_resource_bundle_t,
-    pub cef_server_create: unsafe extern "C" fn(
+    cef_resource_bundle_get_global: unsafe extern "C" fn() -> *mut cef_resource_bundle_t,
+    cef_server_create: unsafe extern "C" fn(
         address: *const cef_string_t,
         port: u16,
         backlog: ::std::os::raw::c_int,
         handler: *mut _cef_server_handler_t,
     ),
-    pub cef_shared_process_message_builder_create:
+    cef_shared_process_message_builder_create:
         unsafe extern "C" fn(
             name: *const cef_string_t,
             byte_size: usize,
         ) -> *mut cef_shared_process_message_builder_t,
-    pub cef_task_manager_get: unsafe extern "C" fn() -> *mut cef_task_manager_t,
-    pub cef_get_current_platform_thread_id: unsafe extern "C" fn() -> cef_platform_thread_id_t,
-    pub cef_get_current_platform_thread_handle:
-        unsafe extern "C" fn() -> cef_platform_thread_handle_t,
-    pub cef_thread_create: unsafe extern "C" fn(
+    cef_task_manager_get: unsafe extern "C" fn() -> *mut cef_task_manager_t,
+    cef_get_current_platform_thread_id: unsafe extern "C" fn() -> cef_platform_thread_id_t,
+    cef_get_current_platform_thread_handle: unsafe extern "C" fn() -> cef_platform_thread_handle_t,
+    cef_thread_create: unsafe extern "C" fn(
         display_name: *const cef_string_t,
         priority: cef_thread_priority_t,
         message_loop_type: cef_message_loop_type_t,
         stoppable: ::std::os::raw::c_int,
         com_init_mode: cef_com_init_mode_t,
     ) -> *mut cef_thread_t,
-    pub cef_begin_tracing: unsafe extern "C" fn(
+    cef_begin_tracing: unsafe extern "C" fn(
         categories: *const cef_string_t,
         callback: *mut _cef_completion_callback_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_end_tracing: unsafe extern "C" fn(
+    cef_end_tracing: unsafe extern "C" fn(
         tracing_file: *const cef_string_t,
         callback: *mut cef_end_tracing_callback_t,
     ) -> ::std::os::raw::c_int,
-    pub cef_now_from_system_trace_time: unsafe extern "C" fn() -> i64,
-    pub cef_urlrequest_create: unsafe extern "C" fn(
+    cef_now_from_system_trace_time: unsafe extern "C" fn() -> i64,
+    cef_urlrequest_create: unsafe extern "C" fn(
         request: *mut _cef_request_t,
         client: *mut _cef_urlrequest_client_t,
         request_context: *mut _cef_request_context_t,
     ) -> *mut cef_urlrequest_t,
-    pub cef_waitable_event_create: unsafe extern "C" fn(
+    cef_waitable_event_create: unsafe extern "C" fn(
         automatic_reset: ::std::os::raw::c_int,
         initially_signaled: ::std::os::raw::c_int,
     ) -> *mut cef_waitable_event_t,
-    pub cef_xml_reader_create: unsafe extern "C" fn(
+    cef_xml_reader_create: unsafe extern "C" fn(
         stream: *mut _cef_stream_reader_t,
         encodingType: cef_xml_encoding_type_t,
         URI: *const cef_string_t,
     ) -> *mut cef_xml_reader_t,
-    pub cef_zip_reader_create:
+    cef_zip_reader_create:
         unsafe extern "C" fn(stream: *mut _cef_stream_reader_t) -> *mut cef_zip_reader_t,
-    pub cef_browser_view_create: unsafe extern "C" fn(
+    cef_browser_view_create: unsafe extern "C" fn(
         client: *mut _cef_client_t,
         url: *const cef_string_t,
         settings: *const _cef_browser_settings_t,
@@ -491,52 +488,61 @@ pub(crate) struct Functions {
         request_context: *mut _cef_request_context_t,
         delegate: *mut _cef_browser_view_delegate_t,
     ) -> *mut cef_browser_view_t,
-    pub cef_browser_view_get_for_browser:
+    cef_browser_view_get_for_browser:
         unsafe extern "C" fn(browser: *mut _cef_browser_t) -> *mut cef_browser_view_t,
-    pub cef_display_get_primary: unsafe extern "C" fn() -> *mut cef_display_t,
-    pub cef_display_get_nearest_point: unsafe extern "C" fn(
+    cef_display_get_primary: unsafe extern "C" fn() -> *mut cef_display_t,
+    cef_display_get_nearest_point: unsafe extern "C" fn(
         point: *const cef_point_t,
         input_pixel_coords: ::std::os::raw::c_int,
     ) -> *mut cef_display_t,
-    pub cef_display_get_matching_bounds: unsafe extern "C" fn(
+    cef_display_get_matching_bounds: unsafe extern "C" fn(
         bounds: *const cef_rect_t,
         input_pixel_coords: ::std::os::raw::c_int,
     ) -> *mut cef_display_t,
-    pub cef_display_get_count: unsafe extern "C" fn() -> usize,
-    pub cef_display_get_alls:
+    cef_display_get_count: unsafe extern "C" fn() -> usize,
+    cef_display_get_alls:
         unsafe extern "C" fn(displaysCount: *mut usize, displays: *mut *mut cef_display_t),
-    pub cef_display_convert_screen_point_to_pixels:
+    cef_display_convert_screen_point_to_pixels:
         unsafe extern "C" fn(point: *const cef_point_t) -> cef_point_t,
-    pub cef_display_convert_screen_point_from_pixels:
+    cef_display_convert_screen_point_from_pixels:
         unsafe extern "C" fn(point: *const cef_point_t) -> cef_point_t,
-    pub cef_display_convert_screen_rect_to_pixels:
+    cef_display_convert_screen_rect_to_pixels:
         unsafe extern "C" fn(rect: *const cef_rect_t) -> cef_rect_t,
-    pub cef_display_convert_screen_rect_from_pixels:
+    cef_display_convert_screen_rect_from_pixels:
         unsafe extern "C" fn(rect: *const cef_rect_t) -> cef_rect_t,
-    pub cef_label_button_create: unsafe extern "C" fn(
+    cef_label_button_create: unsafe extern "C" fn(
         delegate: *mut _cef_button_delegate_t,
         text: *const cef_string_t,
     ) -> *mut cef_label_button_t,
-    pub cef_menu_button_create: unsafe extern "C" fn(
+    cef_menu_button_create: unsafe extern "C" fn(
         delegate: *mut _cef_menu_button_delegate_t,
         text: *const cef_string_t,
     ) -> *mut cef_menu_button_t,
-    pub cef_panel_create:
+    cef_panel_create:
         unsafe extern "C" fn(delegate: *mut _cef_panel_delegate_t) -> *mut cef_panel_t,
-    pub cef_scroll_view_create:
+    cef_scroll_view_create:
         unsafe extern "C" fn(delegate: *mut _cef_view_delegate_t) -> *mut cef_scroll_view_t,
-    pub cef_textfield_create:
+    cef_textfield_create:
         unsafe extern "C" fn(delegate: *mut _cef_textfield_delegate_t) -> *mut cef_textfield_t,
-    pub cef_window_create_top_level:
+    cef_window_create_top_level:
         unsafe extern "C" fn(delegate: *mut _cef_window_delegate_t) -> *mut cef_window_t,
-    pub cef_id_for_pack_resource_name:
+    cef_id_for_pack_resource_name:
         unsafe extern "C" fn(name: *const ::std::os::raw::c_char) -> ::std::os::raw::c_int,
-    pub cef_id_for_pack_string_name:
+    cef_id_for_pack_string_name:
         unsafe extern "C" fn(name: *const ::std::os::raw::c_char) -> ::std::os::raw::c_int,
-    pub cef_id_for_command_id_name:
+    cef_id_for_command_id_name:
         unsafe extern "C" fn(name: *const ::std::os::raw::c_char) -> ::std::os::raw::c_int,
 }
+
 impl Functions {
+    /// Looks up every `cef_*` function by name in `library`.
+    ///
+    /// Fails with [`LoadError::Function`](super::LoadError::Function) if one is missing.
+    ///
+    /// # Safety
+    ///
+    /// `library` must be a libcef with the API of these bindings, so that every function has the
+    /// signature of its field. The addresses are only valid while `library` stays loaded.
     pub(crate) unsafe fn load(library: &::libloading::Library) -> Result<Self, super::LoadError> {
         Ok(Self {
             cef_api_hash: super::function(library, "cef_api_hash\0")?,

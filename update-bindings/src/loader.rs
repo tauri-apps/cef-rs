@@ -63,7 +63,7 @@ pub use crate::bindings::*;
                 ..
             } = &function.sig;
             quote! {
-                pub #ident: unsafe extern "C" fn(#inputs) #output,
+                #ident: unsafe extern "C" fn(#inputs) #output,
             }
         });
         let symbols = self.functions.iter().map(|function| {
@@ -78,19 +78,37 @@ pub use crate::bindings::*;
             pub(crate) struct Functions {
                 #(#fields)*
             }
-
-            impl Functions {
-                pub(crate) unsafe fn load(
-                    library: &::libloading::Library,
-                ) -> Result<Self, super::LoadError> {
-                    Ok(Self {
-                        #(#symbols)*
-                    })
-                }
+        };
+        let load = quote! {
+            pub(crate) unsafe fn load(
+                library: &::libloading::Library,
+            ) -> Result<Self, super::LoadError> {
+                Ok(Self {
+                    #(#symbols)*
+                })
             }
-        }
-        .to_string();
-        writeln!(f, "{table}")
+        };
+
+        // `quote!` turns `///` comments into `#[doc]` attributes, so the docstrings are plain text.
+        writeln!(
+            f,
+            r#"/// The address of every `cef_*` function in a loaded libcef.
+///
+/// The functions in this file call libcef through this table.
+{table}
+
+impl Functions {{
+    /// Looks up every `cef_*` function by name in `library`.
+    ///
+    /// Fails with [`LoadError::Function`](super::LoadError::Function) if one is missing.
+    ///
+    /// # Safety
+    ///
+    /// `library` must be a libcef with the API of these bindings, so that every function has the
+    /// signature of its field. The addresses are only valid while `library` stays loaded.
+    {load}
+}}"#
+        )
     }
 
     /// Writes a function for every `cef_*` function, which calls it through the table.
