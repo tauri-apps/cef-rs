@@ -15,8 +15,14 @@ doctest = false
 [features]
 dox = []
 sandbox = []
-# Load libcef at run time on Linux and Windows, with `load_library`, instead of linking to it.
-# macOS always loads it at run time, so this changes nothing there.
+# Load libcef at run time on Linux and Windows, instead of linking to it.
+# The executable can then start without libcef, and the app decides where to load it from.
+#
+# WARNING: this feature is not additive. If any crate in the build turns it on, then every
+# process (also the helper processes) must call `load_library` before any other CEF function.
+# A CEF function that is called before that aborts the process.
+#
+# macOS always loads libcef at run time, so the feature changes nothing there.
 load-library = ["dep:libloading"]
 
 [package.metadata.docs.rs]

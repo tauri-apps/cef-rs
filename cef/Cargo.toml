@@ -17,7 +17,14 @@ name = "bundle-cef-app"
 default = ["sandbox", "build-util", "resources"]
 dox = ["cef-dll-sys/dox"]
 sandbox = ["cef-dll-sys/sandbox"]
-# Load libcef at run time on Linux and Windows, with `library_loader::LibraryLoader`.
+# Load libcef at run time on Linux and Windows, instead of linking to it.
+# The executable can then start without libcef, and the app decides where to load it from.
+#
+# WARNING: this feature is not additive. If any crate in the build turns it on, then every
+# process (also the helper processes) must call `library_loader::LibraryLoader::load` before
+# any other CEF function. A CEF function that is called before that aborts the process.
+#
+# macOS always loads libcef at run time, so the feature changes nothing there.
 load-library = ["cef-dll-sys/load-library"]
 resources = []
 
