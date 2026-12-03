@@ -18,7 +18,7 @@ pub fn run_main(
 
     let _loader = {
         let loader = library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), true);
-        assert!(loader.load());
+        unsafe { loader.load() }.expect("cannot load CEF");
         loader
     };
 

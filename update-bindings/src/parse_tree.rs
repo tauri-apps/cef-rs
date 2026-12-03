@@ -3610,6 +3610,11 @@ fn make_my_struct() -> {rust_name} {{
                 // separately in write_resources.
                 continue;
             }
+            if matches!(original_name, "cef_load_library" | "cef_unload_library") {
+                // `library_loader::LibraryLoader` loads libcef on all platforms, and also checks
+                // its version.
+                continue;
+            }
 
             writeln!(f, "\n/// See [`{original_name}`] for more documentation.")?;
             let name = pattern

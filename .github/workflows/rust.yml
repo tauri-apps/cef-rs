@@ -66,8 +66,47 @@ jobs:
       - name: Build
         run: cargo build --verbose
 
+      # Make sure that the check below can see a link to libcef.
+      - name: Check that the examples link to libcef
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for exe in cefsimple cefsimple_helper cef-osr; do
+            dynamic=$(readelf --dynamic "target/debug/${exe}")
+            if ! grep -F 'NEEDED' <<< "${dynamic}" | grep -F 'libcef.so'; then
+              echo "::error::${exe} does not link to libcef"
+              exit 1
+            fi
+          done
+
       - name: Run tests
         run: cargo test --verbose
+
+      # Use the same packages and features in the test and build steps,
+      # so that the build step can use what the test step built.
+      - name: Run tests with runtime-linking
+        run: cargo test --verbose -p cef-dll-sys -p cef -p cefsimple -p cef-osr --features "cef/runtime-linking,cefsimple/runtime-linking,cef-osr/runtime-linking"
+
+      - name: Build the examples with runtime-linking
+        run: cargo build --verbose -p cef-dll-sys -p cef -p cefsimple -p cef-osr --features "cef/runtime-linking,cefsimple/runtime-linking,cef-osr/runtime-linking"
+
+      - name: Check that the runtime-linking examples do not link to libcef
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for exe in cefsimple cefsimple_helper cef-osr; do
+            dynamic=$(readelf --dynamic "target/debug/${exe}")
+            if ! grep -q -F 'NEEDED' <<< "${dynamic}"; then
+              echo "::error::readelf shows no dynamic dependencies of ${exe}"
+              exit 1
+            fi
+            if grep -F 'NEEDED' <<< "${dynamic}" | grep -F 'libcef.so'; then
+              echo "::error::${exe} links to libcef"
+              exit 1
+            fi
+          done
 
   cross-compile-windows:
     runs-on: ubuntu-latest

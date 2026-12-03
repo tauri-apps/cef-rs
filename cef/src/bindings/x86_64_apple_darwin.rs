@@ -58872,24 +58872,6 @@ impl Default for ColorId {
     }
 }
 
-/// See [`cef_load_library`] for more documentation.
-pub fn load_library(path: Option<&::std::os::raw::c_char>) -> ::std::os::raw::c_int {
-    unsafe {
-        let arg_path = path;
-        let arg_path = arg_path.map(std::ptr::from_ref).unwrap_or(std::ptr::null());
-        let result = cef_load_library(arg_path);
-        result.wrap_result()
-    }
-}
-
-/// See [`cef_unload_library`] for more documentation.
-pub fn unload_library() -> ::std::os::raw::c_int {
-    unsafe {
-        let result = cef_unload_library();
-        result.wrap_result()
-    }
-}
-
 /// See [`cef_scoped_library_loader_create`] for more documentation.
 pub fn scoped_library_loader_create(helper: ::std::os::raw::c_int) -> *mut ::std::os::raw::c_void {
     unsafe {

@@ -6,6 +6,7 @@ publish = false
 [features]
 default = ["accelerated_osr"]
 accelerated_osr = ["cef/accelerated_osr"]
+runtime-linking = ["cef/runtime-linking"]
 
 [package.metadata.cef.bundle]
 helper_name = "cefsimple_helper"

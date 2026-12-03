@@ -8,7 +8,11 @@
     clippy::all
 )]
 mod bindings;
+#[cfg(not(runtime_rust_loader))]
 pub use bindings::*;
+
+mod loader;
+pub use loader::*;
 
 #[cfg(target_os = "windows")]
 impl Default for HWND {
@@ -23,10 +27,6 @@ impl Default for HINSTANCE {
         Self(std::ptr::null_mut())
     }
 }
-
-#[cfg(target_os = "macos")]
-pub const FRAMEWORK_PATH: &str =
-    "Chromium Embedded Framework.framework/Chromium Embedded Framework";
 
 use std::{
     env::{
@@ -84,20 +84,8 @@ mod test {
         use std::ptr::*;
 
         unsafe {
-            #[cfg(target_os = "macos")]
-            {
-                use std::os::unix::ffi::OsStrExt;
-
-                let cef_dir = get_cef_dir().expect("CEF not found");
-                let framework_dir = cef_dir
-                    .join(FRAMEWORK_PATH)
-                    .canonicalize()
-                    .expect("failed to get framework path");
-                let framework_dir = std::ffi::CString::new(framework_dir.as_os_str().as_bytes())
-                    .expect("invalid path");
-
-                assert_eq!(cef_load_library(framework_dir.as_ptr().cast()), 1);
-            }
+            let cef_dir = get_cef_dir().expect("CEF not found");
+            load_library(&cef_dir.join(LIBRARY_PATH)).expect("failed to load libcef");
 
             assert_eq!(cef_initialize(null(), null(), null_mut(), null_mut()), 0);
         };

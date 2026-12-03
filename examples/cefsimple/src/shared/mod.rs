@@ -6,22 +6,12 @@ pub mod resources;
 pub mod simple_app;
 pub mod simple_handler;
 
-#[cfg(target_os = "macos")]
 pub type Library = library_loader::LibraryLoader;
-
-#[cfg(not(target_os = "macos"))]
-pub struct Library;
 
 #[allow(dead_code)]
 pub fn load_cef() -> Library {
-    #[cfg(target_os = "macos")]
-    let library = {
-        let loader = library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), false);
-        assert!(loader.load());
-        loader
-    };
-    #[cfg(not(target_os = "macos"))]
-    let library = Library;
+    let library = library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), false);
+    unsafe { library.load() }.expect("cannot load CEF");
 
     // Initialize the CEF API version.
     let _ = api_hash(sys::CEF_API_VERSION_LAST, 0);

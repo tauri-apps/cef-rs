@@ -73,6 +73,7 @@ fn bindgen(target: &str, cef_path: &Path) -> crate::Result<()> {
         .allowlist_type("cef_.*")
         .allowlist_function("cef_.*")
         .allowlist_item("CEF_API_VERSION(_.+)?")
+        .allowlist_item("CEF_COMMIT_NUMBER")
         .allowlist_item("CEF_VERSION(_.+)?")
         .allowlist_item("CHROME_VERSION(_.+)?")
         .allowlist_item("ID[CRS]_.+")

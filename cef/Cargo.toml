@@ -17,6 +17,17 @@ name = "bundle-cef-app"
 default = ["sandbox", "build-util", "resources"]
 dox = ["cef-dll-sys/dox"]
 sandbox = ["cef-dll-sys/sandbox"]
+# On Linux and Windows, load libcef at run time (with `dlopen` or `LoadLibrary`), instead of
+# linking to it dynamically at build time.
+# The executable can then start without libcef, and the app decides where to load it from.
+#
+# If any crate in the build turns this on, then every process (also the helper processes) must
+# call `library_loader::LibraryLoader::load` before any other CEF function. A CEF function that
+# is called before that aborts the process. `load` does nothing if libcef is linked at build
+# time, so always call it, and your code works with and without the feature.
+#
+# macOS always loads libcef at run time, so the feature changes nothing there.
+runtime-linking = ["cef-dll-sys/runtime-linking"]
 resources = []
 
 # Unified texture import system for CEF hardware acceleration
@@ -26,7 +37,6 @@ accelerated_osr = [
     "objc2-foundation",
     "objc2-io-surface",
     "objc2-metal",
-    "thiserror",
     "tracing",
     "wgpu",
     "windows",
@@ -41,21 +51,20 @@ build-util = [
     "semver",
     "serde",
     "serde_json",
-    "thiserror",
 ]
 
 # Linux X11 support in bundle-cef-app.
 linux-x11 = []
 
 [package.metadata.docs.rs]
-features = ["dox"]
+features = ["dox", "runtime-linking"]
 
 [dependencies]
 cef-dll-sys.workspace = true
+thiserror.workspace = true
 
 # accelerated_osr
 ash = { workspace = true, optional = true }
-thiserror = { workspace = true, optional = true }
 tracing = { workspace = true, optional = true }
 wgpu = { workspace = true, optional = true }
 

@@ -1,45 +1,83 @@
-use crate::{load_library, unload_library};
+use std::path::{Path, PathBuf};
 
+pub use crate::sys::{LoadError, UnloadError};
+
+/// Loads the CEF library at run time.
+///
+/// On macOS, and with the `runtime-linking` feature, the process starts without libcef, and
+/// [`Self::load`] loads it. Otherwise libcef is linked at build time, and [`Self::load`] does
+/// nothing. So call [`Self::load`] in all configurations.
 pub struct LibraryLoader {
-    path: std::path::PathBuf,
+    path: PathBuf,
 }
 
 impl LibraryLoader {
-    const FRAMEWORK_PATH: &str =
-        "Chromium Embedded Framework.framework/Chromium Embedded Framework";
-
-    pub fn new(path: &std::path::Path, helper: bool) -> Self {
+    /// Use the framework of the app bundle that the executable at `path` is in.
+    ///
+    /// `path` is the path of the current executable. `helper` says if it is a helper app,
+    /// which is in a bundle of its own inside the `Frameworks` folder of the main app.
+    #[cfg(target_os = "macos")]
+    pub fn new(path: &Path, helper: bool) -> Self {
         let resolver = if helper { "../../.." } else { "../Frameworks" };
         let path = path
-            // path is the current_exe path, read the parent to support symlinks
-            .parent()
-            .unwrap()
-            .join(resolver)
-            .join(Self::FRAMEWORK_PATH)
-            .canonicalize()
-            .unwrap();
+            // Replaces the name of the executable, so `resolver` starts in its folder.
+            .with_file_name(resolver)
+            .join(crate::sys::LIBRARY_PATH);
 
         Self { path }
     }
 
-    // See [cef_load_library] for more documentation.
-    pub fn load(&self) -> bool {
-        Self::load_library(&self.path)
-    }
-
-    fn load_library(name: &std::path::Path) -> bool {
-        use std::os::unix::ffi::OsStrExt;
-        let Ok(name) = std::ffi::CString::new(name.as_os_str().as_bytes()) else {
-            return false;
-        };
-        unsafe { load_library(Some(&*name.as_ptr().cast())) == 1 }
-    }
-}
-
-impl Drop for LibraryLoader {
-    fn drop(&mut self) {
-        if unload_library() != 1 {
-            eprintln!("cannot unload framework {}", self.path.display());
+    /// Use the library that is next to the executable at `path`.
+    ///
+    /// `path` is the path of the current executable.
+    #[cfg(not(target_os = "macos"))]
+    pub fn new(path: &Path, _helper: bool) -> Self {
+        Self {
+            path: path.with_file_name(crate::sys::LIBRARY_PATH),
         }
+    }
+
+    /// Use the library at `path`, wherever it is.
+    ///
+    /// On macOS this is the binary inside the framework, on Linux `libcef.so`, and on Windows
+    /// `libcef.dll`.
+    pub fn from_library_path(path: impl Into<PathBuf>) -> Self {
+        Self { path: path.into() }
+    }
+
+    /// Loads the library.
+    ///
+    /// Call this in every process, before any other function of CEF.
+    /// It does nothing if the library is already loaded.
+    ///
+    /// The library stays loaded when the `LibraryLoader` is dropped. Call [`Self::unload`] to
+    /// unload it.
+    ///
+    /// # Safety
+    /// Loading a library runs its start-up code, so the file that this `LibraryLoader` points
+    /// to must be a CEF library.
+    pub unsafe fn load(&self) -> Result<(), LoadError> {
+        unsafe { crate::sys::load_library(&self.path) }
+    }
+
+    /// Unloads the library, on the platforms that can do that.
+    ///
+    /// You rarely need this. Call it if the process continues for a long time after
+    /// [`crate::shutdown`], and you want the system to release libcef before the process ends.
+    ///
+    /// If you never call it, libcef stays loaded until the process ends, and the system
+    /// releases it then. That is not an error, also not on macOS.
+    ///
+    /// Only macOS can unload libcef (with `dlclose`), see `cef_dll_sys::unload_library`. On
+    /// Linux and Windows this does nothing and returns `Ok`, and the library stays loaded until
+    /// the process ends.
+    ///
+    /// # Safety
+    /// No function of CEF may be called after this, until [`Self::load`] loads it again.
+    pub unsafe fn unload(&self) -> Result<(), UnloadError> {
+        #[cfg(target_os = "macos")]
+        unsafe { crate::sys::unload_library() }?;
+
+        Ok(())
     }
 }

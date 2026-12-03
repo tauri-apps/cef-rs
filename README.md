@@ -116,6 +116,29 @@ cargo run --bin bundle-cef-app -- cefsimple -o ./target/bundle
 ./target/bundle/cefsimple.exe
 ```
 
+### Load CEF at Run Time
+
+On Linux and Windows, an executable normally links dynamically to the CEF library: the linker
+records the dependency at build time, and the system loads the library when the executable starts.
+The executable then can't start without it. With the `runtime-linking` feature of the `cef` crate,
+the app loads the library itself at run time instead (with `dlopen` or `LoadLibrary`), the same way
+as on macOS. A missing library is then an `Err`:
+
+```rust
+let loader = cef::library_loader::LibraryLoader::new(&std::env::current_exe().unwrap(), false);
+// Safety: the library next to the executable is a CEF library.
+unsafe { loader.load() }.expect("cannot load CEF");
+```
+
+Do this in every process, before any other call into CEF. Without the feature, `load` does
+nothing, so you can always call it. `LibraryLoader::from_library_path` can
+be used if the library isn't located next to the executable. The `cefsimple` example has a
+`runtime-linking` feature to try this:
+
+```sh
+cargo run --bin cefsimple --features runtime-linking
+```
+
 ### Cross-compiling to Windows
 
 The `cef-dll-sys` crate can be cross-compiled to `x86_64-pc-windows-msvc` from Linux with [cargo-xwin](https://github.com/rust-cross/cargo-xwin), which downloads the Windows SDK and sets up a `clang-cl` toolchain for both Rust and CMake. Install `clang`, `lld`, `llvm` and `ninja` from your package manager (the MSVC STL headers require Clang 19 or newer; on Ubuntu 24.04 use [apt.llvm.org](https://apt.llvm.org/)), then:
