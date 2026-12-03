@@ -32,7 +32,7 @@ pub fn get_time_now() -> u64 {
 /// It is unsafe because it calls unsafe Win32 APIs with raw window handles and pointers.
 pub unsafe fn set_user_data_ptr(hwnd: HWND, data: *mut c_void) -> *mut c_void {
     SetLastError(ERROR_SUCCESS);
-    let result = SetWindowLongPtrW(hwnd, GWLP_USERDATA, data as isize);
+    let result = SetWindowLongPtrW(hwnd, GWLP_USERDATA, data as _);
     assert!(result != 0 || GetLastError() == ERROR_SUCCESS);
     result as *mut _
 }
@@ -77,10 +77,10 @@ pub unsafe fn set_window_proc_ptr(hwnd: HWND, proc: WNDPROC) -> WNDPROC {
         let old = GetWindowLongPtrW(hwnd, GWLP_WNDPROC);
         assert_ne!(old, 0);
         if let Some(proc) = proc {
-            let result = SetWindowLongPtrW(hwnd, GWLP_WNDPROC, proc as usize as isize);
+            let result = SetWindowLongPtrW(hwnd, GWLP_WNDPROC, proc as usize as _);
             assert!(result != 0 || GetLastError() == ERROR_SUCCESS);
         }
-        mem::transmute::<isize, WindowProcPtr>(old)
+        mem::transmute::<usize, WindowProcPtr>(old as usize)
     })
 }
 
