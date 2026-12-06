@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [158.1.0+158.0.7](https://github.com/tauri-apps/cef-rs/compare/cef-dll-sys-v158.0.0+158.0.6...cef-dll-sys-v158.1.0+158.0.7) - 2026-12-06
+
+### Other
+
+- update bindings ([#536](https://github.com/tauri-apps/cef-rs/pull/536))
+
 ## [156.5.0+156.0.28](https://github.com/tauri-apps/cef-rs/compare/cef-dll-sys-v156.4.0+156.0.26...cef-dll-sys-v156.5.0+156.0.28) - 2026-11-15
 
 ### Other
