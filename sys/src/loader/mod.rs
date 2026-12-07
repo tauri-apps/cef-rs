@@ -150,11 +150,17 @@ impl CefVersion {
     /// `version_info` must be `cef_version_info` of a loaded libcef.
     #[cfg(runtime_loaded)]
     unsafe fn from_version_info(version_info: VersionInfoFn) -> Self {
-        let entry = |entry| unsafe { version_info(entry) };
-        Self {
-            cef: [entry(0), entry(1), entry(2)],
-            commit_number: entry(3),
-            chromium: [entry(4), entry(5), entry(6), entry(7)],
+        unsafe {
+            Self {
+                cef: [version_info(0), version_info(1), version_info(2)],
+                commit_number: version_info(3),
+                chromium: [
+                    version_info(4),
+                    version_info(5),
+                    version_info(6),
+                    version_info(7),
+                ],
+            }
         }
     }
 }

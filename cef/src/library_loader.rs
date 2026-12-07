@@ -12,29 +12,28 @@ pub struct LibraryLoader {
 }
 
 impl LibraryLoader {
-    /// Use the framework of the app bundle that the executable at `path` is in.
-    ///
-    /// `path` is the path of the current executable. `helper` says if it is a helper app,
-    /// which is in a bundle of its own inside the `Frameworks` folder of the main app.
-    #[cfg(target_os = "macos")]
-    pub fn new(path: &Path, helper: bool) -> Self {
-        let resolver = if helper { "../../.." } else { "../Frameworks" };
-        let path = path
-            // Replaces the name of the executable, so `resolver` starts in its folder.
-            .with_file_name(resolver)
-            .join(crate::sys::LIBRARY_PATH);
-
-        Self { path }
-    }
-
-    /// Use the library that is next to the executable at `path`.
+    /// Use the library that belongs to the executable at `path`.
     ///
     /// `path` is the path of the current executable.
-    #[cfg(not(target_os = "macos"))]
-    pub fn new(path: &Path, _helper: bool) -> Self {
-        Self {
-            path: path.with_file_name(crate::sys::LIBRARY_PATH),
-        }
+    ///
+    /// On macOS this is the framework of the app bundle that the executable is in. `helper`
+    /// says if it is a helper app, which is in a bundle of its own inside the `Frameworks`
+    /// folder of the main app.
+    ///
+    /// On Linux and Windows this is the library next to the executable, and `helper` is
+    /// ignored.
+    pub fn new(path: &Path, helper: bool) -> Self {
+        let path = if cfg!(target_os = "macos") {
+            let resolver = if helper { "../../.." } else { "../Frameworks" };
+            path
+                // Replaces the name of the executable, so `resolver` starts in its folder.
+                .with_file_name(resolver)
+                .join(crate::sys::LIBRARY_PATH)
+        } else {
+            path.with_file_name(crate::sys::LIBRARY_PATH)
+        };
+
+        Self { path }
     }
 
     /// Use the library at `path`, wherever it is.
