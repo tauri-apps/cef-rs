@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [156.6.1+156.0.30](https://github.com/tauri-apps/cef-rs/compare/cef-dll-sys-v156.6.0+156.0.30...cef-dll-sys-v156.6.1+156.0.30) - 2026-12-12
+
+### Fixed
+
+- *(sys)* find the target dir in Cargo 1.100's build-dir layout ([#522](https://github.com/tauri-apps/cef-rs/pull/522))
+
 ## [156.5.0+156.0.28](https://github.com/tauri-apps/cef-rs/compare/cef-dll-sys-v156.4.0+156.0.26...cef-dll-sys-v156.5.0+156.0.28) - 2026-11-15
 
 ### Other
