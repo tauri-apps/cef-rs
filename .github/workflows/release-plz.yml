@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - dev
+      - 156.6.x
 
 jobs:
   # Release unpublished packages.
@@ -35,7 +36,9 @@ jobs:
   # Create a PR with the new versions and changelog, preparing the next release.
   release-plz-pr:
     name: Release-plz PR
-    if: ${{ github.repository_owner == 'tauri-apps' }}
+    # Backport branches bump their version by hand, release-plz would
+    # compute the next one from the latest release on crates.io.
+    if: ${{ github.repository_owner == 'tauri-apps' && github.ref_name == 'dev' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write

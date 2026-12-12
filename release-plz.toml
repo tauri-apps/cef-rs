@@ -1,2 +1,4 @@
 [workspace]
 repo_url = "https://github.com/tauri-apps/cef-rs"
+# Backport branch: do not mark its GitHub releases as the latest.
+git_release_latest = false
