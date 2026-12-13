@@ -110,3 +110,32 @@ jobs:
 
       - name: Build
         run: CEF_PATH="$HOME/.local/share/cef" cargo xwin build -p cefsimple --target x86_64-pc-windows-msvc --verbose
+
+  # Covers 32-bit Windows, whose CEF callbacks use the stdcall convention.
+  windows-x86:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Add the target
+        run: rustup target add i686-pc-windows-msvc
+
+      - name: Cache CEF
+        id: cache-cef
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.local/share/cef-x86
+          key: cef-windows-x86-${{ hashFiles('Cargo.toml') }}
+
+      - name: Export CEF
+        if: steps.cache-cef.outputs.cache-hit != 'true'
+        run: cargo run -p export-cef-dir -- --target i686-pc-windows-msvc "$env:USERPROFILE/.local/share/cef-x86"
+
+      # Windows asks to elevate a 32-bit executable whose name looks like an installer,
+      # which the update-bindings test binary does. It runs the generator on the host
+      # and is not part of the 32-bit build, so leave it out here.
+      - name: Run tests
+        run: |
+          $env:CEF_PATH = "$env:USERPROFILE/.local/share/cef-x86"
+          cargo test --verbose --target i686-pc-windows-msvc --workspace --exclude update-bindings
