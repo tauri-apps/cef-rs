@@ -67,5 +67,5 @@ version = "0.61"
 features = ["Win32_System_Environment", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging"]
 
 [workspace.dependencies.windows]
-version = "0.62"
+version = "0.101"
 features = ["Win32_Graphics_Direct3D12", "Win32_Graphics_Dxgi_Common"]
