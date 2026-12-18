@@ -63,7 +63,7 @@ winres = "0.1"
 x11-dl = "2"
 
 [workspace.dependencies.windows-sys]
-version = "0.61"
+version = "0.101"
 features = ["Win32_System_Environment", "Win32_System_LibraryLoader", "Win32_UI_WindowsAndMessaging"]
 
 [workspace.dependencies.windows]
