@@ -10,8 +10,6 @@ Hi! We, the maintainers, are really excited that you are interested in contribut
 
 - The issue list of this repo is **exclusively** for bug reports and feature requests of this project only. General cef issues should go to [CEF issue list](https://github.com/chromiumembedded/cef/issues).
 
-- If you have any question, please visit [CEF Forum](https://magpcss.org/ceforum/index.php) for answers.
-
 - Issue must follow the issue template format. If it's a bug report, reproduce steps must be provided. Otherwise, the issue will be closed.
 
 ## Pull Request Guidelines
