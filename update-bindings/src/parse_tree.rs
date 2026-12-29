@@ -3,7 +3,7 @@ use quote::{format_ident, quote, ToTokens};
 use regex::Regex;
 use std::{
     cell::OnceCell,
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fmt::{self, Debug, Display, Formatter},
     fs,
     io::Write,
@@ -49,6 +49,38 @@ struct TypeAliasRef<'a> {
 struct EnumRef<'a> {
     name: String,
     ty: Option<&'a syn::ItemEnum>,
+    /// Set for the types that bindgen generates with `bitfield_enum`.
+    flags: Option<FlagsRef<'a>>,
+}
+
+/// A set of flags: a newtype over an integer, with its values as associated constants.
+struct FlagsRef<'a> {
+    repr: &'a syn::Type,
+    values: Vec<&'a syn::Ident>,
+}
+
+impl<'a> FlagsRef<'a> {
+    fn new(file: &'a syn::File, name: &syn::Ident, repr: &'a syn::Type) -> Option<Self> {
+        let values: Vec<_> = file
+            .items
+            .iter()
+            .filter_map(|item| match item {
+                syn::Item::Impl(item_impl) if item_impl.trait_.is_none() => Some(item_impl),
+                _ => None,
+            })
+            .filter(|item_impl| match item_impl.self_ty.as_ref() {
+                syn::Type::Path(ty) => ty.path.is_ident(name),
+                _ => false,
+            })
+            .flat_map(|item_impl| item_impl.items.iter())
+            .filter_map(|item| match item {
+                syn::ImplItem::Const(value) => Some(&value.ident),
+                _ => None,
+            })
+            .collect();
+
+        (!values.is_empty()).then_some(Self { repr, values })
+    }
 }
 
 struct FieldRef<'a> {
@@ -3459,8 +3491,12 @@ fn make_my_struct() -> {rust_name} {{
             writeln!(f, "\n/// See [`{name}`] for more documentation.")?;
             let name_ident = format_ident!("{name}");
             let rust_name = format_ident!("{rust_name}");
-            let declare_values = e.ty.and_then(|ty| {
-                let values: Vec<_> = ty.variants.iter().map(|v| v.ident.to_string()).collect();
+            let values: Option<Vec<_>> = match (e.ty, &e.flags) {
+                (Some(ty), _) => Some(ty.variants.iter().map(|v| v.ident.to_string()).collect()),
+                (None, Some(flags)) => Some(flags.values.iter().map(|v| v.to_string()).collect()),
+                (None, None) => None,
+            };
+            let declare_values = values.and_then(|values| {
                 let values: Vec<Vec<_>> = values
                     .iter()
                     .map(|value| value.split("_").collect())
@@ -3479,9 +3515,11 @@ fn make_my_struct() -> {rust_name} {{
                     }
                 }
 
+                // `cef_event_flags_t` lists its values twice, with and without `CEF_`.
+                let mut declared = BTreeSet::new();
                 let values = values
                     .iter()
-                    .map(|tokens| {
+                    .filter_map(|tokens| {
                         let v = tokens.join("_");
                         let v_ident = format_ident!("{v}");
                         let mut skipped = skipped;
@@ -3507,10 +3545,12 @@ fn make_my_struct() -> {rust_name} {{
                             .to_case(Case::Constant);
                         let value_ident = format_ident!("{value}");
                         let comment = format!("See [`{name}::{v}`] for more documentation.");
-                        quote! {
-                            #[doc = #comment]
-                            pub const #value_ident: Self = Self(#name_ident::#v_ident);
-                        }
+                        declared.insert(value).then(|| {
+                            quote! {
+                                #[doc = #comment]
+                                pub const #value_ident: Self = Self(#name_ident::#v_ident);
+                            }
+                        })
                     })
                     .collect::<Vec<_>>();
 
@@ -3548,6 +3588,45 @@ fn make_my_struct() -> {rust_name} {{
                         }
                         _ => None,
                     })
+            });
+            let impl_flags = e.flags.as_ref().map(|flags| {
+                let repr = flags.repr;
+                quote! {
+                    impl #rust_name {
+                        #[doc = "Get the raw integer representation."]
+                        pub fn get_raw(&self) -> #repr {
+                            self.0.0
+                        }
+                    }
+
+                    impl std::ops::BitOr for #rust_name {
+                        type Output = Self;
+
+                        fn bitor(self, other: Self) -> Self {
+                            Self(self.0 | other.0)
+                        }
+                    }
+
+                    impl std::ops::BitOrAssign for #rust_name {
+                        fn bitor_assign(&mut self, other: Self) {
+                            self.0 |= other.0;
+                        }
+                    }
+
+                    impl std::ops::BitAnd for #rust_name {
+                        type Output = Self;
+
+                        fn bitand(self, other: Self) -> Self {
+                            Self(self.0 & other.0)
+                        }
+                    }
+
+                    impl std::ops::BitAndAssign for #rust_name {
+                        fn bitand_assign(&mut self, other: Self) {
+                            self.0 &= other.0;
+                        }
+                    }
+                }
             });
             let impl_default =
                 e.ty.and_then(|ty| ty.variants.first())
@@ -3587,6 +3666,8 @@ fn make_my_struct() -> {rust_name} {{
                 #declare_values
 
                 #impl_raw_repr
+
+                #impl_flags
 
                 impl Default for #rust_name {
                     fn default() -> Self {
@@ -3727,11 +3808,13 @@ impl<'a> From<&'a syn::File> for ParseTree<'a> {
                 syn::Item::Enum(e) => Some(EnumRef {
                     name: e.ident.to_string(),
                     ty: Some(e),
+                    flags: None,
                 }),
                 syn::Item::Struct(item_struct) => match &item_struct.fields {
                     syn::Fields::Unnamed(fields) if fields.unnamed.len() == 1 => Some(EnumRef {
                         name: item_struct.ident.to_string(),
                         ty: None,
+                        flags: FlagsRef::new(value, &item_struct.ident, &fields.unnamed[0].ty),
                     }),
                     _ => None,
                 },

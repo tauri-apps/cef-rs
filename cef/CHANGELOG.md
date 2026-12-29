@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- *(update-bindings)* [**breaking**] generate `cef_transition_type_t` and `cef_cert_status_t` as bit flags
+
 ## [156.3.1+156.0.15](https://github.com/tauri-apps/cef-rs/compare/cef-v156.3.0+156.0.15...cef-v156.3.1+156.0.15) - 2026-11-07
 
 ### Fixed
