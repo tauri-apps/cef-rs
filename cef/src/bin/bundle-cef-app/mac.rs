@@ -37,6 +37,7 @@ pub fn main() -> anyhow::Result<()> {
         display_name,
         development_region: args.region,
         version,
+        extra: Default::default(),
     };
 
     let bundle_path = build_bundle(output.as_path(), &args.name, bundle_info)?;

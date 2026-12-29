@@ -37,6 +37,9 @@ pub struct BundleInfo {
     /// [CFBundleVersion](https://developer.apple.com/documentation/bundleresources/information-property-list/cfbundleversion)
     #[serde(rename = "CFBundleVersion", serialize_with = "serialize_version")]
     pub version: Version,
+    /// Extra `Info.plist` entries for the main app, merged last: they win over the generated ones.
+    #[serde(skip)]
+    pub extra: plist::Dictionary,
 }
 
 impl BundleInfo {
@@ -53,6 +56,7 @@ impl BundleInfo {
             display_name: display_name.to_owned(),
             development_region: development_region.to_owned(),
             version,
+            extra: plist::Dictionary::new(),
         }
     }
 }
@@ -277,7 +281,12 @@ fn create_info_plist(
     is_helper: bool,
     icon_file: Option<String>,
 ) -> Result<()> {
+    let extra = bundle_info.extra.clone();
     let info_plist = InfoPlist::new(executable_name, is_helper, icon_file, bundle_info);
+    let mut info_plist = plist::to_value(&info_plist)?;
+    if let (false, Some(entries)) = (is_helper, info_plist.as_dictionary_mut()) {
+        entries.extend(extra);
+    }
     plist::to_file_xml(contents_path.join("Info.plist"), &info_plist)?;
     Ok(())
 }
@@ -338,5 +347,54 @@ fn cargo_build(name: &str) -> Result<()> {
         Ok(())
     } else {
         Err(io::Error::from(io::ErrorKind::Interrupted).into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn extra_entries_win_in_the_app_and_stay_out_of_the_helpers() {
+        let mut info = BundleInfo::new(
+            "demo",
+            "com.example.demo",
+            "Demo",
+            "English",
+            Version::new(1, 2, 3),
+        );
+        info.extra.insert("CFBundleVersion".into(), "456".into());
+        info.extra.insert(
+            "NSCameraUsageDescription".into(),
+            "A site wants to use the camera.".into(),
+        );
+        let scheme = plist::Dictionary::from_iter([(
+            "CFBundleURLSchemes",
+            plist::Value::Array(vec!["demo".into()]),
+        )]);
+        info.extra.insert(
+            "CFBundleURLTypes".into(),
+            plist::Value::Array(vec![scheme.into()]),
+        );
+        let dir = std::env::temp_dir().join(format!("cef-plist-{}", std::process::id()));
+        let read = |helper: bool| {
+            fs::create_dir_all(&dir).unwrap();
+            create_info_plist(&dir, "demo", info.clone(), helper, None).unwrap();
+            plist::Value::from_file(dir.join("Info.plist"))
+                .unwrap()
+                .into_dictionary()
+                .unwrap()
+        };
+        let (app, helper) = (read(false), read(true));
+        fs::remove_dir_all(&dir).unwrap();
+        assert_eq!(app["CFBundleVersion"].as_string(), Some("456"));
+        assert_eq!(app["CFBundleShortVersionString"].as_string(), Some("1.2.3"));
+        assert_eq!(
+            app["NSCameraUsageDescription"].as_string(),
+            Some("A site wants to use the camera.")
+        );
+        assert!(app.contains_key("CFBundleURLTypes") && !app.contains_key("extra"));
+        assert_eq!(helper["CFBundleVersion"].as_string(), Some("1.2.3"));
+        assert!(!helper.contains_key("CFBundleURLTypes"));
     }
 }
